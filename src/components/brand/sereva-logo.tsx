@@ -23,7 +23,7 @@ export function SerevaLogo({
             : "border-sage/15 bg-sage-tint text-sage-deep"
         }`}
       >
-        <svg viewBox="0 0 28 28" fill="none" className="size-[18px]">
+        <svg viewBox="0 0 28 28" fill="none" className="size-4.5">
           <path
             d="M14 23C14 14.5 18.8 8.2 24 6C23.5 13.4 19.6 19.2 14 23Z"
             fill="currentColor"
