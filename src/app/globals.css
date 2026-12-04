@@ -42,9 +42,13 @@
   --color-linen: var(--border-soft);
   --color-linen-strong: var(--border-strong);
 
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 0.875rem;
+
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-fraunces), Georgia, serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-serif: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
@@ -55,27 +59,27 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Soft organic ambient wash — soothing for long desk sessions */
+/* A quiet, low-contrast wash keeps the page calm without competing with content. */
 .botanical-backdrop {
   background-color: var(--bg-canvas);
-  background-image:
-    radial-gradient(ellipse 60% 45% at 10% 8%, rgba(132, 170, 145, 0.14), transparent 62%),
-    radial-gradient(ellipse 50% 40% at 90% 12%, rgba(212, 165, 98, 0.09), transparent 58%),
-    radial-gradient(ellipse 55% 45% at 50% 96%, rgba(76, 112, 92, 0.08), transparent 65%);
+  background-image: radial-gradient(
+    ellipse 75% 55% at 50% 0%,
+    rgba(132, 170, 145, 0.12),
+    transparent 70%
+  );
 }
 
-/* Whisper-soft floating card elevation */
 .calm-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-soft);
-  box-shadow:
-    0 1px 2px rgba(31, 45, 39, 0.025),
-    0 10px 28px -12px rgba(31, 45, 39, 0.065);
+  border-radius: 0.875rem;
+  box-shadow: 0 4px 16px -10px rgba(31, 45, 39, 0.12);
 }
 
 .calm-subcard {
   background-color: rgba(245, 242, 234, 0.65);
   border: 1px solid rgba(31, 45, 39, 0.07);
+  border-radius: 0.75rem;
 }
 
 /* Deep Forest Sanctuary backdrop for SER-6 Focus Mode */

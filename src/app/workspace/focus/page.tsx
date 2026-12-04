@@ -12,7 +12,7 @@ export default function FocusPage() {
   return (
     <Suspense
       fallback={
-        <div className="calm-card h-[520px] animate-pulse rounded-[32px]" />
+        <div className="calm-card h-[520px] animate-pulse rounded-2xl" />
       }
     >
       <DeepWorkTimer />

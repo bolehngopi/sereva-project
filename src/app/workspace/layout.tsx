@@ -31,7 +31,7 @@ export default function WorkspaceLayout({
           <div className="flex flex-col items-center gap-3 text-center">
             <div className="size-10 animate-pulse rounded-2xl border border-linen bg-sage-tint" />
             <p className="text-sm font-medium text-ink-soft">
-              Menyiapkan ruang kerja tenangmu…
+              Memuat ruang kerja…
             </p>
           </div>
         </div>

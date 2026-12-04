@@ -21,15 +21,15 @@ export function AuthShell({
 }: AuthShellProps) {
   return (
     <div className="botanical-backdrop flex flex-1 flex-col items-center justify-center px-4 py-12 text-ink sm:px-6">
-      <div className="w-full max-w-md">
-        <div className="mb-8 flex flex-col items-center text-center">
+      <div className="w-full max-w-sm">
+        <div className="mb-6 flex flex-col items-center text-center">
           <Link
             href="/"
             className="rounded-2xl p-1 transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
           >
             <SerevaLogo />
           </Link>
-          <h1 className="mt-6 font-serif text-3xl font-semibold tracking-tight text-ink">
+          <h1 className="mt-5 font-serif text-3xl font-semibold tracking-tight text-ink">
             {title}
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-ink-soft">
@@ -37,9 +37,9 @@ export function AuthShell({
           </p>
         </div>
 
-        <main className="calm-card rounded-[28px] p-6 sm:p-8">{children}</main>
+        <main className="calm-card p-5 sm:p-7">{children}</main>
 
-        <p className="mt-7 text-center text-sm text-ink-soft">
+        <p className="mt-5 text-center text-sm text-ink-soft">
           {footerPrompt}{" "}
           <Link
             href={footerLinkHref}

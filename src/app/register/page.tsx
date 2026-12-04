@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function RegisterPage() {
   return (
     <AuthShell
-      title="Mulai ruang kerja tenangmu"
+      title="Buat akun Sereva"
       description="Buat akun gratis untuk mengatur energi, fokus, dan jeda pemulihan."
       footerPrompt="Sudah punya akun?"
       footerLinkLabel="Masuk di sini"
