@@ -264,26 +264,23 @@ export function EnergyPlannerWorkspace() {
 
   if (loading) {
     return (
-      <div className="flex flex-col gap-7">
-        <div className="calm-card h-48 animate-pulse rounded-[28px]" />
-        <div className="grid gap-7 lg:grid-cols-12">
-          <div className="calm-card h-80 animate-pulse rounded-[28px] lg:col-span-4" />
-          <div className="calm-card h-80 animate-pulse rounded-[28px] lg:col-span-8" />
+      <div className="flex flex-col gap-6">
+        <div className="calm-card h-48 animate-pulse rounded-2xl" />
+        <div className="grid gap-5 lg:grid-cols-12">
+          <div className="calm-card h-80 animate-pulse rounded-2xl lg:col-span-4" />
+          <div className="calm-card h-80 animate-pulse rounded-2xl lg:col-span-8" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-6">
       {/* Header Halaman */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold tracking-[0.14em] text-sage uppercase">
-            Perencana Tugas &amp; Jeda Berbasis Energi
-          </p>
-          <h1 className="mt-1.5 font-serif text-3xl font-semibold tracking-tight text-ink">
-            Sesuaikan beban kerjamu dengan energi hari ini.
+          <h1 className="font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+            Rencanakan sesuai energimu.
           </h1>
         </div>
 
@@ -336,12 +333,12 @@ export function EnergyPlannerWorkspace() {
       ) : null}
 
       {/* Kartu Cek Energi */}
-      <section className="calm-card rounded-[28px] p-6 sm:p-8">
+      <section className="calm-card p-5 sm:p-6">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
             <div className="flex items-center gap-2.5">
-              <span className="text-xs font-semibold tracking-wider text-ink-muted uppercase">
-                Cek Energi Mental Saat Ini
+              <span className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
+                Energi hari ini
               </span>
               {savingEnergy ? (
                 <span className="text-xs font-medium text-sage">
@@ -400,14 +397,14 @@ export function EnergyPlannerWorkspace() {
               type="text"
               value={energyNote}
               onChange={(e) => setEnergyNote(e.target.value)}
-              placeholder="Catatan opsional sebelum memilih skala (misal: kurang tidur, lelah habis kuliah)…"
+              placeholder="Catatan energi (opsional)"
               className="w-full rounded-xl border border-linen bg-canvas/70 px-3.5 py-2.5 text-xs text-ink placeholder:text-ink-muted focus:border-sage focus:bg-surface focus:outline-none"
             />
           </div>
         </div>
 
         {/* Ringkasan Jadwal Adaptif */}
-        <div className="mt-6 grid grid-cols-2 gap-3.5 border-t border-linen pt-5 sm:grid-cols-4">
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="calm-subcard rounded-2xl px-4 py-3">
             <p className="text-[11px] font-medium text-ink-muted">
               Ritme Jeda Wajib
@@ -444,9 +441,9 @@ export function EnergyPlannerWorkspace() {
       </section>
 
       {/* Kolom Utama */}
-      <div className="grid items-start gap-7 lg:grid-cols-12">
+      <div className="grid items-start gap-5 lg:grid-cols-12">
         {/* Kiri: Form Tambah Tugas */}
-        <section className="calm-card rounded-[28px] p-6 sm:p-7 lg:col-span-4">
+        <section className="calm-card p-5 sm:p-6 lg:col-span-4">
           <div className="flex items-center gap-2">
             <Plus className="size-4 text-sage" />
             <h2 className="font-serif text-xl font-semibold text-ink">
@@ -562,8 +559,8 @@ export function EnergyPlannerWorkspace() {
         </section>
 
         {/* Kanan: Antrean Adaptif + Jeda + Pelindung Burnout */}
-        <section className="flex flex-col gap-6 lg:col-span-8">
-          <div className="calm-card rounded-[28px] p-6 sm:p-7">
+        <section className="flex flex-col gap-5 lg:col-span-8">
+          <div className="calm-card p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-linen pb-4">
               <div>
                 <h2 className="font-serif text-xl font-semibold text-ink">
@@ -724,7 +721,7 @@ export function EnergyPlannerWorkspace() {
 
           {/* Pelindung Burnout */}
           {plan.deferredHighLoad.length > 0 ? (
-            <div className="rounded-[28px] border border-terracotta/20 bg-terracotta-tint/55 p-6">
+            <div className="rounded-3xl border border-terracotta/20 bg-terracotta-tint/55 p-5 sm:p-6">
               <div className="flex items-start gap-3.5">
                 <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl bg-surface text-terracotta">
                   <ShieldAlert className="size-5" />
@@ -782,7 +779,7 @@ export function EnergyPlannerWorkspace() {
 
           {/* Tugas Selesai */}
           {completedTasks.length > 0 ? (
-            <div className="calm-card rounded-[28px] p-6">
+            <div className="calm-card p-5">
               <h3 className="text-xs font-semibold tracking-wider text-ink-muted uppercase">
                 Pencapaian Selesai ({completedTasks.length})
               </h3>

@@ -14,16 +14,16 @@ export function SerevaLogo({
   showWordmark = true,
 }: SerevaLogoProps) {
   return (
-    <span className={`inline-flex items-center gap-3 ${className}`}>
+    <span className={`inline-flex items-center gap-2 ${className}`}>
       <span
         aria-hidden="true"
-        className={`inline-flex size-9 items-center justify-center rounded-2xl border transition-colors ${
+        className={`inline-flex size-8 items-center justify-center rounded-lg border transition-colors ${
           inverted
             ? "border-white/15 bg-white/10 text-[#b8d4c2]"
             : "border-sage/15 bg-sage-tint text-sage-deep"
         }`}
       >
-        <svg viewBox="0 0 28 28" fill="none" className="size-5">
+        <svg viewBox="0 0 28 28" fill="none" className="size-[18px]">
           <path
             d="M14 23C14 14.5 18.8 8.2 24 6C23.5 13.4 19.6 19.2 14 23Z"
             fill="currentColor"
@@ -43,20 +43,13 @@ export function SerevaLogo({
         </svg>
       </span>
       {showWordmark ? (
-        <span className="flex flex-col leading-none">
+        <span className="flex leading-none">
           <span
-            className={`font-serif text-[19px] font-semibold tracking-tight ${
+            className={`font-sans text-base font-semibold tracking-tight ${
               inverted ? "text-[#f5f2eb]" : "text-ink"
             }`}
           >
             Sereva
-          </span>
-          <span
-            className={`mt-1 text-[10px] font-medium tracking-[0.12em] uppercase ${
-              inverted ? "text-[#9cb6a7]" : "text-ink-muted"
-            }`}
-          >
-            Ruang Kerja Tenang
           </span>
         </span>
       ) : null}

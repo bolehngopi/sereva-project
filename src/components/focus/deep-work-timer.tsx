@@ -258,7 +258,7 @@ export function DeepWorkTimer() {
       className={`sanctuary-backdrop relative flex flex-col justify-between overflow-hidden text-[#f5f2eb] shadow-xl transition-all ${
         isFullscreenSanctuary
           ? "fixed inset-0 z-40 min-h-screen rounded-none px-6 py-8 sm:px-12"
-          : "rounded-[32px] border border-[#2d4339] p-6 sm:p-9"
+          : "rounded-2xl border border-[#2d4339] p-5 sm:p-7"
       }`}
     >
       {/* Baris Atas */}
@@ -510,15 +510,12 @@ export function DeepWorkTimer() {
   );
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-6">
       {!isFullscreenSanctuary ? (
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold tracking-[0.14em] text-sage uppercase">
-              Mode Fokus Mendalam &amp; Timer Somatik
-            </p>
-            <h1 className="mt-1.5 font-serif text-3xl font-semibold tracking-tight text-ink">
-              Kerjakan satu hal dengan tenang, ditemani jeda pemulihan.
+            <h1 className="font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+              Satu hal dalam satu waktu.
             </h1>
           </div>
 

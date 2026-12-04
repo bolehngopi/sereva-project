@@ -111,16 +111,16 @@ export function BurnoutAnalyticsDashboard() {
 
   if (loading) {
     return (
-      <div className="flex flex-col gap-7">
-        <div className="calm-card h-48 animate-pulse rounded-[28px]" />
+      <div className="flex flex-col gap-6">
+        <div className="calm-card h-48 animate-pulse rounded-2xl" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[0, 1, 2, 3].map((k) => (
             <div key={k} className="calm-card h-28 animate-pulse rounded-3xl" />
           ))}
         </div>
         <div className="grid gap-6 lg:grid-cols-2">
-          <div className="calm-card h-80 animate-pulse rounded-[28px]" />
-          <div className="calm-card h-80 animate-pulse rounded-[28px]" />
+          <div className="calm-card h-80 animate-pulse rounded-2xl" />
+          <div className="calm-card h-80 animate-pulse rounded-2xl" />
         </div>
       </div>
     );
@@ -128,7 +128,7 @@ export function BurnoutAnalyticsDashboard() {
 
   if (!analytics) {
     return (
-      <div className="rounded-[28px] border border-terracotta/25 bg-terracotta-tint p-6 text-sm text-terracotta">
+      <div className="rounded-2xl border border-terracotta/25 bg-terracotta-tint p-5 text-sm text-terracotta">
         {error || "Data analitik belum bisa dimuat."}
       </div>
     );
@@ -159,15 +159,12 @@ export function BurnoutAnalyticsDashboard() {
   const RiskIcon = riskTone.icon;
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-6">
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold tracking-[0.14em] text-sage uppercase">
-            Dashboard Risiko Burnout &amp; Analitik Fokus
-          </p>
-          <h1 className="mt-1.5 font-serif text-3xl font-semibold tracking-tight text-ink">
-            Ritme kognitif 7 hari &amp; sinyal dini kelelahan.
+          <h1 className="font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+            Ritme kerja selama 7 hari.
           </h1>
         </div>
 
@@ -220,8 +217,8 @@ export function BurnoutAnalyticsDashboard() {
       ) : null}
 
       {/* Kartu Peringatan Dini Risiko Burnout */}
-      <section className={`rounded-[28px] border p-6 sm:p-7 ${riskTone.card}`}>
-        <div className="grid items-center gap-6 lg:grid-cols-12">
+      <section className={`rounded-3xl border p-5 sm:p-6 ${riskTone.card}`}>
+        <div className="grid items-center gap-5 lg:grid-cols-12">
           <div className="flex items-center gap-5 lg:col-span-4">
             <div className="flex size-24 shrink-0 flex-col items-center justify-center rounded-3xl border border-linen bg-surface shadow-xs">
               <span
@@ -281,7 +278,7 @@ export function BurnoutAnalyticsDashboard() {
 
       {/* 4 Kartu Ringkasan KPI */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="calm-card rounded-3xl p-5">
+        <div className="calm-card p-4">
           <div className="flex items-center justify-between text-ink-muted">
             <span className="text-xs font-semibold">Fokus 7 Hari</span>
             <Clock className="size-4 text-sage" />
@@ -295,7 +292,7 @@ export function BurnoutAnalyticsDashboard() {
           </p>
         </div>
 
-        <div className="calm-card rounded-3xl p-5">
+        <div className="calm-card p-4">
           <div className="flex items-center justify-between text-ink-muted">
             <span className="text-xs font-semibold">Rasio Pemulihan</span>
             <Wind className="size-4 text-sage" />
@@ -308,7 +305,7 @@ export function BurnoutAnalyticsDashboard() {
           </p>
         </div>
 
-        <div className="calm-card rounded-3xl p-5">
+        <div className="calm-card p-4">
           <div className="flex items-center justify-between text-ink-muted">
             <span className="text-xs font-semibold">Rata-Rata Energi</span>
             <BatteryMedium className="size-4 text-amber-warm" />
@@ -323,7 +320,7 @@ export function BurnoutAnalyticsDashboard() {
           </p>
         </div>
 
-        <div className="calm-card rounded-3xl p-5">
+        <div className="calm-card p-4">
           <div className="flex items-center justify-between text-ink-muted">
             <span className="text-xs font-semibold">Intervensi Stres</span>
             <Brain className="size-4 text-terracotta" />
@@ -339,8 +336,8 @@ export function BurnoutAnalyticsDashboard() {
       </section>
 
       {/* Grafik Utama */}
-      <section className="grid gap-6 lg:grid-cols-2">
-        <div className="calm-card rounded-[28px] p-6 sm:p-7">
+      <section className="grid gap-5 lg:grid-cols-2">
+        <div className="calm-card p-5 sm:p-6">
           <div className="mb-5">
             <h2 className="font-serif text-xl font-semibold text-ink">
               Fokus vs. Istirahat (7 Hari Terakhir)
@@ -400,7 +397,7 @@ export function BurnoutAnalyticsDashboard() {
           </div>
         </div>
 
-        <div className="calm-card rounded-[28px] p-6 sm:p-7">
+        <div className="calm-card p-5 sm:p-6">
           <div className="mb-5">
             <h2 className="font-serif text-xl font-semibold text-ink">
               Tren Energi Mental (Skala 1–5)
@@ -482,7 +479,7 @@ export function BurnoutAnalyticsDashboard() {
       </section>
 
       {/* Frekuensi Pemicu Stres */}
-      <section className="calm-card rounded-[28px] p-6 sm:p-7">
+      <section className="calm-card p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-serif text-xl font-semibold text-ink">

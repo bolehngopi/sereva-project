@@ -164,20 +164,16 @@ export function CbtReframeWorkspace() {
   }
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-6">
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold tracking-[0.14em] text-sage uppercase">
-            Refleksi Kognitif Cerdas · CBT Mikro
-          </p>
-          <h1 className="mt-1.5 font-serif text-3xl font-semibold tracking-tight text-ink">
-            Urai beban pikiran menjadi satu langkah tenang.
+          <h1 className="font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+            Urai pikiran, pilih satu langkah.
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
-            Berbasis Cognitive Behavioral Therapy (CBT). Pilih pemicu stres yang
-            paling terasa, tulis 1–2 kalimat jujur, dan terima sudut pandang
-            lebih seimbang beserta satu aksi mikro untuk daftar tugasmu.
+            Ceritakan hal yang terasa berat untuk mendapat sudut pandang yang
+            lebih seimbang dan satu langkah kecil yang bisa dilakukan.
           </p>
         </div>
 
@@ -218,48 +214,40 @@ export function CbtReframeWorkspace() {
         </div>
       ) : null}
 
-      <div className="grid items-start gap-7 lg:grid-cols-12">
+      <div className="grid items-start gap-5 lg:grid-cols-12">
         {/* Kiri: Jurnal Refleksi CBT */}
-        <section className="calm-card rounded-[28px] p-6 sm:p-7 lg:col-span-6">
-          <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+        <section className="calm-card p-5 sm:p-6 lg:col-span-6">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <div>
-              <span className="text-xs font-semibold tracking-wider text-ink-muted uppercase">
-                Langkah 1 · Apa yang paling terasa berat sekarang?
-              </span>
-              <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {STRESS_CATEGORIES.map((item) => {
-                  const selected = triggerCategory === item.value;
-                  return (
-                    <button
-                      key={item.value}
-                      type="button"
-                      onClick={() => setTriggerCategory(item.value)}
-                      className={`flex cursor-pointer flex-col items-start rounded-2xl border p-3.5 text-left transition-all ${
-                        selected
-                          ? "border-sage/45 bg-sage-tint/90 shadow-2xs"
-                          : "border-linen bg-canvas/65 hover:border-sage/30 hover:bg-oat/65"
-                      }`}
-                    >
-                      <span
-                        className={`text-sm font-semibold ${
-                          selected ? "text-sage-deep" : "text-ink"
-                        }`}
-                      >
-                        {item.label}
-                      </span>
-                      <span className="mt-1 text-xs leading-relaxed text-ink-muted">
-                        {item.description}
-                      </span>
-                    </button>
+              <label
+                htmlFor="cbt-category"
+                className="text-xs font-semibold tracking-wide text-ink-muted"
+              >
+                Apa yang terasa berat?
+              </label>
+              <select
+                id="cbt-category"
+                value={triggerCategory}
+                onChange={(event) => {
+                  const category = STRESS_CATEGORIES.find(
+                    (item) => item.value === event.target.value,
                   );
-                })}
-              </div>
+                  if (category) setTriggerCategory(category.value);
+                }}
+                className="mt-2.5 min-h-11 w-full rounded-xl border border-linen-strong bg-canvas/55 px-3.5 text-sm text-ink focus:border-sage focus:bg-surface focus:outline-none"
+              >
+                {STRESS_CATEGORIES.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>
               <label
                 htmlFor="cbt-complaint"
-                className="text-xs font-semibold tracking-wider text-ink-muted uppercase"
+                className="text-xs font-semibold tracking-wide text-ink-muted"
               >
                 Langkah 2 · Ceritakan dalam 1–2 kalimat jujur
               </label>
@@ -309,9 +297,9 @@ export function CbtReframeWorkspace() {
         </section>
 
         {/* Kanan: Hasil Reframing + Riwayat */}
-        <section className="flex flex-col gap-6 lg:col-span-6">
+        <section className="flex flex-col gap-5 lg:col-span-6">
           {latestResult ? (
-            <div className="calm-card rounded-[28px] border-sage/25 p-6 sm:p-7">
+            <div className="calm-card border-sage/25 p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-tint px-3.5 py-1 text-xs font-semibold text-amber-warm">
                   <Brain className="size-3.5" />
@@ -386,7 +374,7 @@ export function CbtReframeWorkspace() {
               </div>
             </div>
           ) : (
-            <div className="calm-card rounded-[28px] border-dashed p-7 text-center">
+            <div className="calm-card border-dashed p-6 text-center">
               <span className="mx-auto inline-flex size-12 items-center justify-center rounded-2xl bg-sage-tint text-sage-deep">
                 <Brain className="size-6" />
               </span>
@@ -403,7 +391,7 @@ export function CbtReframeWorkspace() {
           )}
 
           {/* Riwayat Refleksi */}
-          <div className="calm-card rounded-[28px] p-6 sm:p-7">
+          <div className="calm-card p-5 sm:p-6">
             <div className="flex items-center justify-between border-b border-linen pb-4">
               <h2 className="font-serif text-lg font-semibold text-ink">
                 Catatan Refleksi Terbaru ({history.length})
