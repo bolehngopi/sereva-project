@@ -97,7 +97,7 @@ export function WorkspaceShell({
 
   return (
     <div className="min-h-screen bg-canvas md:flex">
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-linen bg-surface/70 px-4 py-5 md:flex lg:w-64">
+      <aside className="hidden w-60 shrink-0 flex-col border-r border-linen bg-surface/70 px-4 py-5 md:sticky md:top-0 md:flex md:h-dvh md:self-start md:overflow-y-auto lg:w-64">
         <Link href="/workspace" aria-label="Sereva" className="w-fit rounded-md">
           <SerevaLogo />
         </Link>
