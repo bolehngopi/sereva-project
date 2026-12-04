@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { SerevaLogo } from "@/components/brand/sereva-logo";
 
 interface AuthShellProps {
   title: string;
@@ -10,9 +11,6 @@ interface AuthShellProps {
   children: ReactNode;
 }
 
-/**
- * Shared single-column layout shell for authentication pages.
- */
 export function AuthShell({
   title,
   description,
@@ -22,33 +20,30 @@ export function AuthShell({
   children,
 }: AuthShellProps) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center bg-zinc-50 px-4 py-10 font-sans text-zinc-950 dark:bg-zinc-950 dark:text-zinc-50 sm:px-6">
+    <div className="botanical-backdrop flex flex-1 flex-col items-center justify-center px-4 py-12 text-ink sm:px-6">
       <div className="w-full max-w-md">
-        <div className="mb-6 text-center">
+        <div className="mb-8 flex flex-col items-center text-center">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50 dark:focus-visible:outline-zinc-100"
+            className="rounded-2xl p-1 transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
           >
-            <span aria-hidden="true" className="inline-block size-2 rounded-full bg-zinc-900 dark:bg-zinc-100" />
-            Serefa
+            <SerevaLogo />
           </Link>
-          <h1 className="mt-3 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+          <h1 className="mt-6 font-serif text-3xl font-semibold tracking-tight text-ink">
             {title}
           </h1>
-          <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="mt-2 text-sm leading-relaxed text-ink-soft">
             {description}
           </p>
         </div>
 
-        <main className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 sm:p-8">
-          {children}
-        </main>
+        <main className="calm-card rounded-[28px] p-6 sm:p-8">{children}</main>
 
-        <p className="mt-6 text-center text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mt-7 text-center text-sm text-ink-soft">
           {footerPrompt}{" "}
           <Link
             href={footerLinkHref}
-            className="font-medium text-zinc-950 underline decoration-zinc-300 underline-offset-4 transition-colors hover:decoration-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:text-zinc-50 dark:decoration-zinc-700 dark:hover:decoration-zinc-50 dark:focus-visible:outline-zinc-100"
+            className="font-semibold text-sage-deep underline decoration-sage/40 underline-offset-4 transition-colors hover:decoration-sage-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
           >
             {footerLinkLabel}
           </Link>

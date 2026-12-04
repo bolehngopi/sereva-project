@@ -3,17 +3,17 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { LoginForm } from "@/components/auth/login-form";
 
 export const metadata: Metadata = {
-  title: "Sign in",
-  description: "Sign in to your account.",
+  title: "Masuk — Sereva",
+  description: "Masuk ke ruang kerja tenang Sereva.",
 };
 
 export default function LoginPage() {
   return (
     <AuthShell
-      title="Sign in to your account"
-      description="Enter your email and password to continue."
-      footerPrompt="Don't have an account?"
-      footerLinkLabel="Create an account"
+      title="Selamat datang kembali"
+      description="Masuk untuk melanjutkan ritme fokus dan catatan energimu."
+      footerPrompt="Belum punya akun?"
+      footerLinkLabel="Buat akun gratis"
       footerLinkHref="/register"
     >
       <LoginForm />

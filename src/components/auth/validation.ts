@@ -1,48 +1,39 @@
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/**
- * Validates an email address and returns an actionable error message if invalid.
- */
 export function validateEmail(value: string): string | undefined {
   const trimmed = value.trim();
   if (!trimmed) {
-    return "Enter your email address.";
+    return "Masukkan alamat email kamu.";
   }
   if (!EMAIL_PATTERN.test(trimmed)) {
-    return "Enter a valid email address, such as name@example.com.";
+    return "Masukkan alamat email yang valid, contohnya nama@contoh.com.";
   }
   return undefined;
 }
 
-/**
- * Validates a full name using Unicode-safe checks without restricting to Latin characters.
- */
 export function validateName(value: string): string | undefined {
   const trimmed = value.trim();
   if (!trimmed) {
-    return "Enter your full name.";
+    return "Masukkan nama lengkap kamu.";
   }
   if (trimmed.length < 2) {
-    return "Full name must be at least 2 characters.";
+    return "Nama lengkap minimal terdiri dari 2 karakter.";
   }
   return undefined;
 }
 
-/**
- * Validates a password against Better Auth's length requirements.
- */
 export function validatePassword(
   value: string,
   options: { enforceMinLength?: boolean } = {},
 ): string | undefined {
   if (!value) {
-    return "Enter your password.";
+    return "Masukkan kata sandi kamu.";
   }
   if (options.enforceMinLength && value.length < 8) {
-    return "Password must be at least 8 characters long.";
+    return "Kata sandi minimal 8 karakter.";
   }
   if (value.length > 128) {
-    return "Password must be 128 characters or fewer.";
+    return "Kata sandi maksimal 128 karakter.";
   }
   return undefined;
 }

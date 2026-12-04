@@ -13,9 +13,6 @@ interface RegisterErrors {
   password?: string;
 }
 
-/**
- * Client-side registration form backed by Better Auth email/password sign-up.
- */
 export function RegisterForm() {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -99,33 +96,38 @@ export function RegisterForm() {
       });
 
       if (error) {
-        setServerError(error.message || "Unable to create your account.");
+        setServerError(error.message || "Belum bisa membuat akun baru.");
         setIsPending(false);
         requestAnimationFrame(() => alertRef.current?.focus());
         return;
       }
 
-      router.push("/");
+      router.push("/workspace");
       router.refresh();
     } catch {
-      setServerError("Unable to create your account right now. Please try again.");
+      setServerError("Belum bisa mendaftar saat ini. Silakan coba lagi.");
       setIsPending(false);
       requestAnimationFrame(() => alertRef.current?.focus());
     }
   }
 
   return (
-    <form method="post" noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
+    <form
+      method="post"
+      noValidate
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-5"
+    >
       <FormAlert message={serverError} alertRef={alertRef} />
 
       <TextField
         id="name"
         name="name"
-        label="Full name"
+        label="Nama lengkap"
         type="text"
         autoComplete="name"
         enterKeyHint="next"
-        placeholder="Alex Rivera"
+        placeholder="Nadia Putri"
         value={name}
         error={errors.name}
         inputRef={nameRef}
@@ -144,7 +146,7 @@ export function RegisterForm() {
         spellCheck={false}
         autoCapitalize="none"
         autoCorrect="off"
-        placeholder="you@example.com"
+        placeholder="nama@contoh.com"
         value={email}
         error={errors.email}
         inputRef={emailRef}
@@ -155,9 +157,9 @@ export function RegisterForm() {
       <PasswordField
         id="password"
         name="password"
-        label="Password"
+        label="Kata sandi"
         autoComplete="new-password"
-        helperText="Use at least 8 characters."
+        helperText="Gunakan minimal 8 karakter."
         minLength={8}
         value={password}
         error={errors.password}
@@ -169,9 +171,9 @@ export function RegisterForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="mt-1 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-zinc-900 px-4 py-2.5 text-base font-medium text-white transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:outline-zinc-100"
+        className="mt-1 inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-2xl bg-sage px-4 py-2.5 text-sm font-semibold text-white shadow-[0_6px_18px_-6px_rgba(76,112,92,0.5)] transition-colors hover:bg-sage-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {isPending ? "Creating account…" : "Create account"}
+        {isPending ? "Membuat akun…" : "Buat Akun Gratis"}
       </button>
     </form>
   );

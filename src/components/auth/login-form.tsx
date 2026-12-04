@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
+import { DemoLaunchButton } from "./demo-launch-button";
 import { FormAlert, TextField } from "./form-field";
 import { PasswordField } from "./password-field";
 import { validateEmail, validatePassword } from "./validation";
@@ -12,9 +13,6 @@ interface LoginErrors {
   password?: string;
 }
 
-/**
- * Client-side sign-in form backed by Better Auth email/password authentication.
- */
 export function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -81,80 +79,101 @@ export function LoginForm() {
       });
 
       if (error) {
-        setServerError(error.message || "Invalid email or password.");
+        setServerError(error.message || "Email atau kata sandi tidak sesuai.");
         setIsPending(false);
         requestAnimationFrame(() => alertRef.current?.focus());
         return;
       }
 
-      router.push("/");
+      router.push("/workspace");
       router.refresh();
     } catch {
-      setServerError("Unable to sign in right now. Please try again.");
+      setServerError("Belum bisa masuk saat ini. Silakan coba lagi.");
       setIsPending(false);
       requestAnimationFrame(() => alertRef.current?.focus());
     }
   }
 
   return (
-    <form method="post" noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <FormAlert message={serverError} alertRef={alertRef} />
+    <div className="flex flex-col gap-5">
+      <form
+        method="post"
+        noValidate
+        onSubmit={handleSubmit}
+        className="flex flex-col gap-5"
+      >
+        <FormAlert message={serverError} alertRef={alertRef} />
 
-      <TextField
-        id="email"
-        name="email"
-        label="Email"
-        type="email"
-        autoComplete="username"
-        inputMode="email"
-        enterKeyHint="next"
-        spellCheck={false}
-        autoCapitalize="none"
-        autoCorrect="off"
-        placeholder="you@example.com"
-        value={email}
-        error={errors.email}
-        inputRef={emailRef}
-        onChange={handleEmailChange}
-        onBlur={() => handleBlur("email")}
-      />
-
-      <PasswordField
-        id="password"
-        name="password"
-        label="Password"
-        autoComplete="current-password"
-        value={password}
-        error={errors.password}
-        inputRef={passwordRef}
-        onChange={handlePasswordChange}
-        onBlur={() => handleBlur("password")}
-      />
-
-      <div className="flex items-center gap-2.5">
-        <input
-          id="remember-me"
-          name="rememberMe"
-          type="checkbox"
-          checked={rememberMe}
-          onChange={(event) => setRememberMe(event.target.checked)}
-          className="size-4 shrink-0 rounded border-zinc-400 accent-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-600 dark:accent-zinc-100 dark:focus-visible:outline-zinc-100"
+        <TextField
+          id="email"
+          name="email"
+          label="Email"
+          type="email"
+          autoComplete="username"
+          inputMode="email"
+          enterKeyHint="next"
+          spellCheck={false}
+          autoCapitalize="none"
+          autoCorrect="off"
+          placeholder="nama@contoh.com"
+          value={email}
+          error={errors.email}
+          inputRef={emailRef}
+          onChange={handleEmailChange}
+          onBlur={() => handleBlur("email")}
         />
-        <label
-          htmlFor="remember-me"
-          className="py-1 text-sm text-zinc-700 select-none dark:text-zinc-300"
+
+        <PasswordField
+          id="password"
+          name="password"
+          label="Kata sandi"
+          autoComplete="current-password"
+          value={password}
+          error={errors.password}
+          inputRef={passwordRef}
+          onChange={handlePasswordChange}
+          onBlur={() => handleBlur("password")}
+        />
+
+        <div className="flex items-center gap-2.5">
+          <input
+            id="remember-me"
+            name="rememberMe"
+            type="checkbox"
+            checked={rememberMe}
+            onChange={(event) => setRememberMe(event.target.checked)}
+            className="size-4 shrink-0 rounded border-linen-strong accent-sage focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
+          />
+          <label
+            htmlFor="remember-me"
+            className="py-1 text-sm text-ink-soft select-none"
+          >
+            Tetap masuk di perangkat ini
+          </label>
+        </div>
+
+        <button
+          type="submit"
+          disabled={isPending}
+          className="mt-1 inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-2xl bg-sage px-4 py-2.5 text-sm font-semibold text-white shadow-[0_6px_18px_-6px_rgba(76,112,92,0.5)] transition-colors hover:bg-sage-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Keep me signed in
-        </label>
+          {isPending ? "Sedang masuk…" : "Masuk ke Ruang Kerja"}
+        </button>
+      </form>
+
+      <div className="relative flex items-center py-1">
+        <div className="flex-1 border-t border-linen" />
+        <span className="px-3 text-[11px] font-medium tracking-wider text-ink-muted uppercase">
+          Atau coba langsung
+        </span>
+        <div className="flex-1 border-t border-linen" />
       </div>
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className="mt-1 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-zinc-900 px-4 py-2.5 text-base font-medium text-white transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:outline-zinc-100"
-      >
-        {isPending ? "Signing in…" : "Sign in"}
-      </button>
-    </form>
+      <DemoLaunchButton
+        variant="secondary"
+        label="Masuk Akun Demo (Data 7 Hari Siap Pakai)"
+        className="w-full"
+      />
+    </div>
   );
 }

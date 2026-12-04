@@ -48,15 +48,12 @@ export function TextField({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label
-        htmlFor={id}
-        className="text-sm font-medium text-zinc-900 dark:text-zinc-100"
-      >
+      <label htmlFor={id} className="text-sm font-medium text-ink">
         {label}
         {required ? (
           <>
             {" "}
-            <span aria-hidden="true" className="text-red-600 dark:text-red-400">
+            <span aria-hidden="true" className="text-terracotta">
               *
             </span>
           </>
@@ -81,10 +78,10 @@ export function TextField({
         aria-describedby={errorId}
         onChange={(event) => onChange(event.target.value)}
         onBlur={onBlur}
-        className={`min-h-12 w-full rounded-lg border bg-white px-3.5 py-2.5 text-base text-zinc-950 transition-colors placeholder:text-zinc-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:bg-zinc-950 dark:text-zinc-50 dark:placeholder:text-zinc-500 dark:focus-visible:outline-zinc-100 ${
+        className={`min-h-12 w-full rounded-xl border bg-canvas/50 px-3.5 py-2.5 text-base text-ink transition-colors placeholder:text-ink-muted/70 focus:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage ${
           error
-            ? "border-red-600 dark:border-red-500"
-            : "border-zinc-400 hover:border-zinc-600 dark:border-zinc-700 dark:hover:border-zinc-500"
+            ? "border-terracotta"
+            : "border-linen-strong hover:border-sage/60"
         }`}
       />
 
@@ -93,7 +90,7 @@ export function TextField({
           id={errorId}
           role="status"
           aria-live="polite"
-          className="flex items-center gap-1.5 text-sm text-red-700 dark:text-red-400"
+          className="flex items-center gap-1.5 text-sm text-terracotta"
         >
           <span aria-hidden="true">!</span>
           <span>{error}</span>
@@ -122,11 +119,11 @@ export function FormAlert({ message, alertRef }: FormAlertProps) {
       tabIndex={-1}
       role="alert"
       aria-live="assertive"
-      className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-200"
+      className="flex items-start gap-2.5 rounded-xl border border-terracotta/30 bg-terracotta-tint px-3.5 py-3 text-sm text-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta"
     >
       <span
         aria-hidden="true"
-        className="mt-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white dark:bg-red-500"
+        className="mt-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-terracotta text-xs font-bold text-white"
       >
         !
       </span>
