@@ -1,0 +1,170 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum CognitiveLoad {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum SessionType {
+  FOCUS
+  BREAK
+  SOMATIC_RESET
+}
+
+enum StressCategory {
+  DEADLINE_PRESSURE
+  PERFECTIONISM
+  INFORMATION_OVERLOAD
+  FATIGUE
+  IMPOSTOR_SYNDROME
+  UNCLEAR_DIRECTION
+}
+
+model User {
+  id             String          @id
+  name           String
+  email          String
+  emailVerified  Boolean         @default(false)
+  image          String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  sessions       Session[]
+  accounts       Account[]
+  energyCheckIns EnergyCheckIn[]
+  tasks          Task[]
+  focusSessions  FocusSession[]
+  cbtReflections CbtReflection[]
+
+  @@unique([email])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model EnergyCheckIn {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  level      Int
+  note       String?
+  recordedAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  @@index([userId, recordedAt])
+  @@map("energy_check_in")
+}
+
+model Task {
+  id               String         @id @default(cuid())
+  userId           String
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title            String
+  notes            String?
+  cognitiveLoad    CognitiveLoad  @default(MEDIUM)
+  estimatedMinutes Int            @default(25)
+  status           TaskStatus     @default(TODO)
+  isMicroAction    Boolean        @default(false)
+  completedAt      DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  focusSessions    FocusSession[]
+
+  @@index([userId, status])
+  @@index([userId, createdAt])
+  @@map("task")
+}
+
+model FocusSession {
+  id                     String      @id @default(cuid())
+  userId                 String
+  user                   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  taskId                 String?
+  task                   Task?       @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  type                   SessionType @default(FOCUS)
+  plannedMinutes         Int
+  actualSeconds          Int
+  ambientSound           String?
+  interruptedByOverwhelm Boolean     @default(false)
+  startedAt              DateTime    @default(now())
+  completedAt            DateTime    @default(now())
+
+  @@index([userId, completedAt])
+  @@map("focus_session")
+}
+
+model CbtReflection {
+  id               String         @id @default(cuid())
+  userId           String
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  triggerCategory  StressCategory
+  complaint        String
+  thoughtPattern   String
+  reframing        String
+  microActionTitle String
+  source           String         @default("ai")
+  addedToPlanner   Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+
+  @@index([userId, createdAt])
+  @@map("cbt_reflection")
+}
