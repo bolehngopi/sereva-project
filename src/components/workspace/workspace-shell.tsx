@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, Brain, HeartPulse, LayoutList, LogOut, Timer } from "lucide-react";
+import { Activity, Brain, HeartPulse, LayoutList, LogOut, Settings, Timer } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -126,13 +126,26 @@ export function WorkspaceShell({
 
         <div className="mt-auto flex flex-col gap-4 border-t border-linen pt-5">
           {pauseLink}
+          <Link
+            href="/workspace/settings"
+            aria-current={pathname === "/workspace/settings" ? "page" : undefined}
+            className={`flex min-h-10 items-center gap-3 rounded-r-md border-l-2 px-3 text-sm font-medium transition-colors ${
+              pathname === "/workspace/settings"
+                ? "border-sage bg-sage-tint/70 text-sage-deep"
+                : "border-transparent text-ink-soft hover:bg-oat/60 hover:text-ink"
+            }`}
+          >
+            <Settings aria-hidden="true" className="size-[18px]" />
+            <span>Pengaturan</span>
+          </Link>
           <div className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-oat text-xs font-semibold text-ink-soft"
+            <Link
+              href="/workspace/settings"
+              aria-label="Buka pengaturan profil"
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-oat text-xs font-semibold text-ink-soft transition-colors hover:bg-sage-tint"
             >
               {userInitial}
-            </span>
+            </Link>
             <div className="min-w-0 flex-1" title={userEmail}>
               <p className="truncate text-sm font-medium text-ink">
                 {userName}
@@ -150,6 +163,14 @@ export function WorkspaceShell({
               <SerevaLogo />
             </Link>
             <div className="flex items-center gap-1">
+              <Link
+                href="/workspace/settings"
+                aria-label="Pengaturan"
+                title="Pengaturan"
+                className="inline-flex size-9 items-center justify-center rounded-md text-ink-soft transition-colors hover:bg-oat hover:text-ink"
+              >
+                <Settings aria-hidden="true" className="size-4" />
+              </Link>
               <Link
                 href="/workspace/focus?mode=overwhelmed"
                 aria-label="Buka panduan jeda"
