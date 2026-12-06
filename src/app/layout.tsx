@@ -10,7 +10,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Sereva — Ruang Kerja Fokus & Kesejahteraan Digital",
+  title: "Sereva | Ruang Kerja Fokus & Kesejahteraan Digital",
   description:
     "Kelola energi mental, tuntaskan tugas penting, redakan stres layar lewat refleksi CBT, dan cegah burnout dalam satu ruang kerja web yang tenang.",
 };
