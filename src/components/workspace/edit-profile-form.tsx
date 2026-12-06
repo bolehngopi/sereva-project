@@ -4,7 +4,13 @@ import { Check } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { FormAlert, TextField } from "@/components/auth/form-field";
-import { validateEmail, validateName } from "@/components/auth/validation";
+import { PasswordField } from "@/components/auth/password-field";
+import {
+  validateEmail,
+  validateName,
+  validatePassword,
+} from "@/components/auth/validation";
+import { authClient } from "@/lib/auth-client";
 
 interface EditProfileFormProps {
   initialName: string;
@@ -27,10 +33,26 @@ export function EditProfileForm({
   const [serverError, setServerError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordErrors, setPasswordErrors] = useState<{
+    currentPassword?: string;
+    newPassword?: string;
+    confirmPassword?: string;
+  }>({});
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
+  const [isPasswordPending, setIsPasswordPending] = useState(false);
+  const [revokeOtherSessions, setRevokeOtherSessions] = useState(false);
 
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const alertRef = useRef<HTMLDivElement>(null);
+  const currentPasswordRef = useRef<HTMLInputElement>(null);
+  const newPasswordRef = useRef<HTMLInputElement>(null);
+  const confirmPasswordRef = useRef<HTMLInputElement>(null);
+  const passwordAlertRef = useRef<HTMLDivElement>(null);
 
   function handleNameChange(value: string) {
     setName(value);
@@ -89,6 +111,63 @@ export function EditProfileForm({
       requestAnimationFrame(() => alertRef.current?.focus());
     } finally {
       setIsPending(false);
+    }
+  }
+
+  async function handlePasswordSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPasswordError(null);
+    setPasswordSuccess(null);
+
+    const nextErrors = {
+      currentPassword: validatePassword(currentPassword),
+      newPassword: validatePassword(newPassword, { enforceMinLength: true }),
+      confirmPassword:
+        !confirmPassword
+          ? "Ulangi kata sandi baru kamu."
+          : confirmPassword !== newPassword
+            ? "Konfirmasi kata sandi tidak sama."
+            : undefined,
+    };
+
+    if (nextErrors.currentPassword || nextErrors.newPassword || nextErrors.confirmPassword) {
+      setPasswordErrors(nextErrors);
+      if (nextErrors.currentPassword) currentPasswordRef.current?.focus();
+      else if (nextErrors.newPassword) newPasswordRef.current?.focus();
+      else confirmPasswordRef.current?.focus();
+      return;
+    }
+
+    setPasswordErrors({});
+    setIsPasswordPending(true);
+
+    try {
+      const { error } = await authClient.changePassword({
+        currentPassword,
+        newPassword,
+        revokeOtherSessions,
+      });
+
+      if (error) {
+        setPasswordError(
+          error.message === "Invalid password"
+            ? "Kata sandi saat ini tidak sesuai."
+            : error.message || "Kata sandi belum bisa diperbarui.",
+        );
+        requestAnimationFrame(() => passwordAlertRef.current?.focus());
+        return;
+      }
+
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setPasswordSuccess("Kata sandi berhasil diperbarui.");
+      router.refresh();
+    } catch {
+      setPasswordError("Belum bisa mengubah kata sandi saat ini. Silakan coba lagi.");
+      requestAnimationFrame(() => passwordAlertRef.current?.focus());
+    } finally {
+      setIsPasswordPending(false);
     }
   }
 
@@ -211,6 +290,148 @@ export function EditProfileForm({
               className="inline-flex min-h-11 items-center justify-center rounded-xl bg-sage px-5 text-sm font-semibold text-white transition-colors hover:bg-sage-deep disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isPending ? "Menyimpan…" : "Simpan perubahan"}
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section className="calm-card mt-5 overflow-hidden" aria-labelledby="password-heading">
+        <div className="border-b border-linen px-5 py-5 sm:px-7">
+          <h2 id="password-heading" className="font-serif text-lg font-semibold text-ink">
+            Kata sandi
+          </h2>
+          <p className="mt-1 text-sm text-ink-soft">
+            Gunakan kata sandi yang kuat dan unik untuk akun kamu.
+          </p>
+        </div>
+
+        <form
+          method="post"
+          noValidate
+          onSubmit={handlePasswordSubmit}
+          className="flex flex-col gap-5 px-5 py-6 sm:px-7"
+        >
+          <FormAlert message={passwordError} alertRef={passwordAlertRef} />
+
+          {passwordSuccess ? (
+            <div
+              role="status"
+              className="flex items-start gap-2.5 rounded-xl border border-sage/25 bg-sage-tint px-3.5 py-3 text-sm text-sage-deep"
+            >
+              <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              <span>{passwordSuccess}</span>
+            </div>
+          ) : null}
+
+          <PasswordField
+            id="current-password"
+            name="currentPassword"
+            label="Kata sandi saat ini"
+            autoComplete="current-password"
+            value={currentPassword}
+            error={passwordErrors.currentPassword}
+            inputRef={currentPasswordRef}
+            onChange={(value) => {
+              setCurrentPassword(value);
+              setPasswordSuccess(null);
+              if (passwordErrors.currentPassword) {
+                setPasswordErrors((prev) => ({ ...prev, currentPassword: undefined }));
+              }
+            }}
+            onBlur={() => {
+              if (currentPassword) {
+                setPasswordErrors((prev) => ({
+                  ...prev,
+                  currentPassword: validatePassword(currentPassword),
+                }));
+              }
+            }}
+          />
+
+          <div className="grid gap-5 sm:grid-cols-2">
+            <PasswordField
+              id="new-password"
+              name="newPassword"
+              label="Kata sandi baru"
+              autoComplete="new-password"
+              helperText="Minimal 8 karakter."
+              minLength={8}
+              value={newPassword}
+              error={passwordErrors.newPassword}
+              inputRef={newPasswordRef}
+              onChange={(value) => {
+                setNewPassword(value);
+                setPasswordSuccess(null);
+                if (passwordErrors.newPassword) {
+                  setPasswordErrors((prev) => ({ ...prev, newPassword: undefined }));
+                }
+              }}
+              onBlur={() => {
+                if (newPassword) {
+                  setPasswordErrors((prev) => ({
+                    ...prev,
+                    newPassword: validatePassword(newPassword, { enforceMinLength: true }),
+                  }));
+                }
+              }}
+            />
+
+            <PasswordField
+              id="confirm-password"
+              name="confirmPassword"
+              label="Ulangi kata sandi baru"
+              autoComplete="new-password"
+              value={confirmPassword}
+              error={passwordErrors.confirmPassword}
+              inputRef={confirmPasswordRef}
+              onChange={(value) => {
+                setConfirmPassword(value);
+                setPasswordSuccess(null);
+                if (passwordErrors.confirmPassword) {
+                  setPasswordErrors((prev) => ({ ...prev, confirmPassword: undefined }));
+                }
+              }}
+              onBlur={() => {
+                if (confirmPassword) {
+                  setPasswordErrors((prev) => ({
+                    ...prev,
+                    confirmPassword:
+                      confirmPassword !== newPassword
+                        ? "Konfirmasi kata sandi tidak sama."
+                        : undefined,
+                  }));
+                }
+              }}
+            />
+          </div>
+
+          <label className="flex items-start gap-3 rounded-xl border border-linen px-3.5 py-3 text-sm text-ink-soft">
+            <input
+              type="checkbox"
+              checked={revokeOtherSessions}
+              onChange={(event) => setRevokeOtherSessions(event.target.checked)}
+              className="mt-0.5 size-4 accent-sage"
+            />
+            <span>
+              Keluar dari perangkat lain setelah kata sandi diganti
+              <span className="mt-0.5 block text-xs text-ink-muted">
+                Sesi pada perangkat ini tetap aktif.
+              </span>
+            </span>
+          </label>
+
+          <div className="flex border-t border-linen pt-5 sm:justify-end">
+            <button
+              type="submit"
+              disabled={
+                isPasswordPending ||
+                !currentPassword ||
+                !newPassword ||
+                !confirmPassword
+              }
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-sage px-5 text-sm font-semibold text-white transition-colors hover:bg-sage-deep disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+            >
+              {isPasswordPending ? "Mengubah…" : "Ubah kata sandi"}
             </button>
           </div>
         </form>
