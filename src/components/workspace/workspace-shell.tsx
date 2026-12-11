@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, Brain, HeartPulse, LayoutList, LogOut, Settings, Timer } from "lucide-react";
+import { Activity, Brain, CalendarDays, HeartPulse, LayoutList, LogOut, Settings, Timer } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -26,6 +26,13 @@ const NAV_ITEMS = [
     label: "Fokus",
     mobileLabel: "Fokus",
     icon: Timer,
+    matchExact: false,
+  },
+  {
+    href: "/workspace/calendar",
+    label: "Kalender",
+    mobileLabel: "Kalender",
+    icon: CalendarDays,
     matchExact: false,
   },
   {
@@ -193,7 +200,7 @@ export function WorkspaceShell({
         aria-label="Navigasi utama"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-linen bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
-        <div className="mx-auto grid max-w-lg grid-cols-4 gap-1 px-2 py-1.5">
+        <div className="mx-auto grid max-w-lg grid-cols-5 gap-1 px-2 py-1.5">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.href, item.matchExact);
             const Icon = item.icon;

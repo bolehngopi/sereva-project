@@ -5,6 +5,7 @@ export interface PlannerTaskItem {
   id: string;
   title: string;
   notes: string | null;
+  dueDate: string | null;
   cognitiveLoad: CognitiveLoadLevel;
   estimatedMinutes: number;
   status: TaskStatusValue;

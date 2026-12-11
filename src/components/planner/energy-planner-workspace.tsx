@@ -75,6 +75,7 @@ export function EnergyPlannerWorkspace() {
   const [cognitiveLoad, setCognitiveLoad] =
     useState<CognitiveLoadLevel>("MEDIUM");
   const [estimatedMinutes, setEstimatedMinutes] = useState<number>(25);
+  const [dueDate, setDueDate] = useState("");
 
   const loadPlannerData = useCallback(async () => {
     setError(null);
@@ -189,6 +190,7 @@ export function EnergyPlannerWorkspace() {
           notes: notes.trim() || undefined,
           cognitiveLoad,
           estimatedMinutes,
+          dueDate: dueDate || null,
         }),
       });
       const data = (await res.json().catch(() => null)) as {
@@ -203,6 +205,7 @@ export function EnergyPlannerWorkspace() {
       setTasks((prev) => [data.task!, ...prev]);
       setTitle("");
       setNotes("");
+      setDueDate("");
       setFeedback(
         "Tugas ditambahkan dan disusun otomatis mengikuti tingkat energimu saat ini.",
       );
@@ -525,6 +528,19 @@ export function EnergyPlannerWorkspace() {
                   </button>
                 ))}
               </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="task-due-date" className="text-xs font-semibold text-ink">
+                Tanggal kalender <span className="font-normal text-ink-muted">(opsional)</span>
+              </label>
+              <input
+                id="task-due-date"
+                type="date"
+                value={dueDate}
+                onChange={(event) => setDueDate(event.target.value)}
+                className="min-h-11 rounded-xl border border-linen-strong bg-canvas/55 px-3.5 text-sm text-ink focus:border-sage focus:bg-surface focus:outline-none"
+              />
             </div>
 
             <div className="flex flex-col gap-1.5">

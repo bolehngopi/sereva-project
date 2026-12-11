@@ -7,6 +7,7 @@ import { requireApiSession } from "@/lib/session";
 const createTaskSchema = z.object({
   title: z.string().trim().min(2, "Judul tugas minimal 2 karakter.").max(160),
   notes: z.string().trim().max(500).optional(),
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
   cognitiveLoad: z.enum(["LOW", "MEDIUM", "HIGH"]).default("MEDIUM"),
   estimatedMinutes: z.number().int().min(5).max(180).default(25),
   isMicroAction: z.boolean().optional().default(false),
@@ -31,6 +32,7 @@ export async function GET() {
     id: t.id,
     title: t.title,
     notes: t.notes,
+    dueDate: t.dueDate ? t.dueDate.toISOString() : null,
     cognitiveLoad: t.cognitiveLoad,
     estimatedMinutes: t.estimatedMinutes,
     status: t.status,
@@ -68,6 +70,9 @@ export async function POST(request: Request) {
       userId: session.user.id,
       title: parsed.data.title,
       notes: parsed.data.notes || null,
+      dueDate: parsed.data.dueDate
+        ? new Date(`${parsed.data.dueDate}T00:00:00.000Z`)
+        : null,
       cognitiveLoad: parsed.data.cognitiveLoad,
       estimatedMinutes: parsed.data.estimatedMinutes,
       isMicroAction: parsed.data.isMicroAction,
