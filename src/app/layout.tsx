@@ -25,7 +25,10 @@ export default function RootLayout({
       lang="id"
       className={`${plusJakartaSans.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-canvas text-ink selection:bg-sage-tint selection:text-ink">
+      <body
+        suppressHydrationWarning
+        className="min-h-full flex flex-col bg-canvas text-ink selection:bg-sage-tint selection:text-ink"
+      >
         {children}
       </body>
     </html>
