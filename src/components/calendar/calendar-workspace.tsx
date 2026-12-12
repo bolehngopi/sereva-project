@@ -5,8 +5,10 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Clock3,
   Plus,
   Trash2,
+  Undo2,
 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { PlannerTaskItem } from "@/lib/planner-engine";
@@ -42,6 +44,8 @@ export function CalendarWorkspace() {
   const [saving, setSaving] = useState(false);
   const [title, setTitle] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [deletedTask, setDeletedTask] = useState<PlannerTaskItem | null>(null);
 
   useEffect(() => {
     async function loadTasks() {
@@ -57,6 +61,59 @@ export function CalendarWorkspace() {
       }
     }
     void loadTasks();
+  }, []);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timeout = window.setTimeout(() => setNotice(null), 3200);
+    return () => window.clearTimeout(timeout);
+  }, [notice]);
+
+  useEffect(() => {
+    if (!deletedTask) return;
+    const timeout = window.setTimeout(() => setDeletedTask(null), 6000);
+    return () => window.clearTimeout(timeout);
+  }, [deletedTask]);
+
+  useEffect(() => {
+    function handleCalendarShortcut(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      if (
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setMonth((current) => {
+          const next = new Date(
+            current.getFullYear(),
+            current.getMonth() - 1,
+            1,
+          );
+          setSelectedDate(toDateKey(next));
+          return next;
+        });
+      }
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        setMonth((current) => {
+          const next = new Date(
+            current.getFullYear(),
+            current.getMonth() + 1,
+            1,
+          );
+          setSelectedDate(toDateKey(next));
+          return next;
+        });
+      }
+    }
+
+    window.addEventListener("keydown", handleCalendarShortcut);
+    return () => window.removeEventListener("keydown", handleCalendarShortcut);
   }, []);
 
   const calendarDays = useMemo(() => {
@@ -81,9 +138,15 @@ export function CalendarWorkspace() {
   );
 
   function moveMonth(delta: number) {
-    setMonth((current) =>
-      new Date(current.getFullYear(), current.getMonth() + delta, 1),
-    );
+    setMonth((current) => {
+      const next = new Date(
+        current.getFullYear(),
+        current.getMonth() + delta,
+        1,
+      );
+      setSelectedDate(toDateKey(next));
+      return next;
+    });
   }
 
   async function handleAdd(event: FormEvent<HTMLFormElement>) {
@@ -115,6 +178,7 @@ export function CalendarWorkspace() {
       }
       setTasks((current) => [data.task!, ...current]);
       setTitle("");
+      setNotice("Tugas berhasil dijadwalkan.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal menjadwalkan tugas.");
     } finally {
@@ -142,6 +206,9 @@ export function CalendarWorkspace() {
         body: JSON.stringify({ dueDate }),
       });
       if (!response.ok) throw new Error("Gagal mengubah jadwal tugas.");
+      setNotice(
+        dueDate ? "Tugas dipindahkan ke tanggal dipilih." : "Tugas dikembalikan ke tanpa tanggal.",
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal mengubah jadwal.");
       setTasks((current) =>
@@ -166,6 +233,11 @@ export function CalendarWorkspace() {
         body: JSON.stringify({ status: nextStatus }),
       });
       if (!response.ok) throw new Error("Gagal mengubah status tugas.");
+      setNotice(
+        nextStatus === "COMPLETED"
+          ? "Tugas ditandai selesai."
+          : "Tugas ditandai belum selesai.",
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal mengubah tugas.");
       setTasks((current) =>
@@ -175,12 +247,69 @@ export function CalendarWorkspace() {
   }
 
   async function deleteTask(taskId: string) {
+    const removedTask = tasks.find((item) => item.id === taskId);
+    if (removedTask) setDeletedTask(removedTask);
     setTasks((current) => current.filter((item) => item.id !== taskId));
     try {
       const response = await fetch(`/api/tasks/${taskId}`, { method: "DELETE" });
       if (!response.ok) throw new Error("Gagal menghapus tugas.");
+      setNotice("Tugas dihapus.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal menghapus tugas.");
+      if (removedTask) {
+        setTasks((current) => [removedTask, ...current]);
+      }
+      setDeletedTask(null);
+    }
+  }
+
+  async function undoDelete() {
+    if (!deletedTask) return;
+    const taskToRestore = deletedTask;
+    setDeletedTask(null);
+    setSaving(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: taskToRestore.title,
+          notes: taskToRestore.notes,
+          dueDate: taskToRestore.dueDate
+            ? taskToRestore.dueDate.slice(0, 10)
+            : null,
+          cognitiveLoad: taskToRestore.cognitiveLoad,
+          estimatedMinutes: taskToRestore.estimatedMinutes,
+          isMicroAction: taskToRestore.isMicroAction,
+        }),
+      });
+      const data = (await response.json().catch(() => null)) as {
+        task?: PlannerTaskItem;
+        error?: string;
+      } | null;
+      if (!response.ok || !data?.task) {
+        throw new Error(data?.error || "Gagal mengembalikan tugas.");
+      }
+      if (taskToRestore.status === "COMPLETED") {
+        await fetch(`/api/tasks/${data.task.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "COMPLETED" }),
+        });
+      }
+      setTasks((current) => [
+        {
+          ...data.task!,
+          status: taskToRestore.status,
+        },
+        ...current,
+      ]);
+      setNotice("Penghapusan dibatalkan.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal mengembalikan tugas.");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -241,14 +370,14 @@ export function CalendarWorkspace() {
                   setMonth(new Date(today.getFullYear(), today.getMonth(), 1));
                   setSelectedDate(todayKey);
                 }}
-                className="cursor-pointer rounded-xl border border-linen px-3 py-2 text-xs font-semibold text-ink-soft hover:bg-oat"
+                className="cursor-pointer rounded-xl border border-linen px-3 py-2 text-xs font-semibold text-ink-soft hover:bg-oat focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
               >
                 Hari ini
               </button>
-              <button type="button" onClick={() => moveMonth(-1)} aria-label="Bulan sebelumnya" className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-linen text-ink-soft hover:bg-oat">
+              <button type="button" onClick={() => moveMonth(-1)} aria-label="Bulan sebelumnya" title="Bulan sebelumnya (panah kiri)" className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-linen text-ink-soft hover:bg-oat focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
                 <ChevronLeft className="size-4" />
               </button>
-              <button type="button" onClick={() => moveMonth(1)} aria-label="Bulan berikutnya" className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-linen text-ink-soft hover:bg-oat">
+              <button type="button" onClick={() => moveMonth(1)} aria-label="Bulan berikutnya" title="Bulan berikutnya (panah kanan)" className="inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-linen text-ink-soft hover:bg-oat focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
                 <ChevronRight className="size-4" />
               </button>
             </div>
@@ -267,20 +396,39 @@ export function CalendarWorkspace() {
               const openCount = dayTasks.filter(
                 (task) => task.status !== "COMPLETED",
               ).length;
+              const completedCount = dayTasks.length - openCount;
               return (
                 <button
                   key={key}
                   type="button"
                   onClick={() => setSelectedDate(key)}
-                  className={`relative min-w-0 min-h-0 overflow-hidden border-t border-linen px-1 py-1.5 text-left transition-colors focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sage sm:px-2 sm:py-2 ${
-                    selectedDate === key ? "bg-sage-tint/75" : "hover:bg-canvas/75"
-                  } ${inMonth ? "text-ink" : "text-ink-muted/55"}`}
+                  aria-label={`${date.getDate()} ${monthLabel}${dayTasks.length ? `, ${dayTasks.length} tugas` : ""}`}
+                  aria-pressed={selectedDate === key}
+                  className={`relative min-w-0 min-h-0 overflow-hidden border-t border-linen px-1 py-1.5 text-left transition-all hover:z-10 hover:shadow-[inset_0_0_0_1px_rgba(76,112,92,0.12)] focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sage sm:px-2 sm:py-2 ${
+                    selectedDate === key
+                      ? "z-[1] bg-sage-tint/90 shadow-[inset_0_0_0_2px_rgba(76,112,92,0.22)]"
+                      : "hover:bg-canvas/75"
+                  } ${inMonth ? "text-ink" : "text-ink-muted/70"}`}
                 >
-                  <span className={`inline-flex size-6 items-center justify-center rounded-full text-xs font-semibold sm:size-7 ${
-                    key === todayKey ? "bg-sage text-white" : ""
+                  <span className={`inline-flex size-6 items-center justify-center rounded-full text-xs font-semibold ring-offset-surface sm:size-7 ${
+                    key === todayKey
+                      ? "bg-sage text-white ring-2 ring-sage/20"
+                      : selectedDate === key
+                        ? "bg-surface text-sage-deep ring-1 ring-sage/25"
+                        : ""
                   }`}>
                     {date.getDate()}
                   </span>
+                  {dayTasks.length > 0 ? (
+                    <span className="absolute right-1 top-2 flex items-center gap-0.5 sm:right-2" aria-hidden="true">
+                      {openCount > 0 ? (
+                        <span className="size-1.5 rounded-full bg-sage" />
+                      ) : null}
+                      {completedCount > 0 ? (
+                        <span className="size-1.5 rounded-full bg-ink-muted/60" />
+                      ) : null}
+                    </span>
+                  ) : null}
                   {openCount > 0 ? (
                     <span className="mt-1 block truncate text-[9px] font-medium text-sage-deep sm:hidden">
                       {openCount} tugas
@@ -324,10 +472,12 @@ export function CalendarWorkspace() {
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               aria-label="Judul tugas baru"
+              aria-invalid={title.length > 0 && title.trim().length < 2}
               placeholder="Tambah tugas"
+              maxLength={160}
               className="min-h-11 min-w-0 flex-1 rounded-xl border border-linen-strong bg-canvas/55 px-3.5 text-sm text-ink placeholder:text-ink-muted/75 focus:border-sage focus:bg-surface focus:outline-none"
             />
-            <button type="submit" disabled={saving} aria-label="Tambah tugas" className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-sage text-white hover:bg-sage-deep disabled:opacity-60">
+            <button type="submit" disabled={saving || title.trim().length < 2} aria-label="Tambah tugas" className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-sage text-white hover:bg-sage-deep disabled:cursor-not-allowed disabled:opacity-50">
               <Plus className="size-4" />
             </button>
           </form>
@@ -340,19 +490,28 @@ export function CalendarWorkspace() {
             ) : (
               selectedTasks.map((task) => (
                 <div key={task.id} className="flex items-start gap-2 rounded-xl border border-linen bg-canvas/55 p-3">
-                  <button type="button" onClick={() => void toggleTask(task)} aria-label={task.status === "COMPLETED" ? "Tandai belum selesai" : "Tandai selesai"} className={`mt-0.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md border ${task.status === "COMPLETED" ? "border-sage bg-sage text-white" : "border-linen-strong bg-surface text-transparent"}`}>
+                  <button type="button" onClick={() => void toggleTask(task)} disabled={saving} aria-label={task.status === "COMPLETED" ? "Tandai belum selesai" : "Tandai selesai"} className={`mt-0.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-50 ${task.status === "COMPLETED" ? "border-sage bg-sage text-white" : "border-linen-strong bg-surface text-transparent"}`}>
                     <Check className="size-3" />
                   </button>
                   <div className="min-w-0 flex-1">
                     <p className={`text-sm font-medium ${task.status === "COMPLETED" ? "text-ink-muted line-through" : "text-ink"}`}>
                       {task.title}
                     </p>
-                    <p className="mt-1 text-[11px] text-ink-muted">{task.estimatedMinutes} menit</p>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] text-ink-muted">
+                      <span className="inline-flex items-center gap-1">
+                        <Clock3 className="size-3" />
+                        {task.estimatedMinutes} menit
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>
+                        Beban {task.cognitiveLoad === "LOW" ? "ringan" : task.cognitiveLoad === "HIGH" ? "tinggi" : "sedang"}
+                      </span>
+                    </div>
                   </div>
-                  <button type="button" onClick={() => void updateTask(task, null)} aria-label="Hapus tanggal tugas" title="Hapus dari kalender" className="cursor-pointer rounded-md p-1 text-ink-muted hover:bg-oat hover:text-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
+                  <button type="button" onClick={() => void updateTask(task, null)} disabled={saving} aria-label="Kembalikan tugas ke tanpa tanggal" title="Kembalikan ke tanpa tanggal" className="cursor-pointer rounded-md p-1.5 text-ink-muted hover:bg-oat hover:text-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-50">
                     <CalendarDays className="size-3.5" />
                   </button>
-                  <button type="button" onClick={() => void deleteTask(task.id)} aria-label="Hapus tugas" className="cursor-pointer rounded-md p-1 text-ink-muted hover:bg-oat hover:text-terracotta">
+                  <button type="button" onClick={() => void deleteTask(task.id)} disabled={saving} aria-label="Hapus tugas" title="Hapus tugas" className="cursor-pointer rounded-md p-1.5 text-ink-muted hover:bg-oat hover:text-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-50">
                     <Trash2 className="size-3.5" />
                   </button>
                 </div>
@@ -365,7 +524,7 @@ export function CalendarWorkspace() {
               <p className="text-xs font-semibold text-ink-soft">Tugas tanpa tanggal</p>
               <div className="mt-2 flex flex-col gap-2">
                 {unscheduledTasks.slice(0, 6).map((task) => (
-                  <button key={task.id} type="button" onClick={() => void updateTask(task, selectedDate)} className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-linen bg-canvas/55 px-3 py-2 text-left text-xs text-ink-soft hover:bg-sage-tint/60">
+                  <button key={task.id} type="button" onClick={() => void updateTask(task, selectedDate)} disabled={saving} className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-linen bg-canvas/55 px-3 py-2 text-left text-xs text-ink-soft hover:bg-sage-tint/60 disabled:cursor-not-allowed disabled:opacity-50">
                     <span className="truncate">{task.title}</span>
                     <Plus className="size-3.5 shrink-0 text-sage" />
                   </button>
@@ -375,6 +534,27 @@ export function CalendarWorkspace() {
           ) : null}
         </aside>
       </div>
+
+      {(notice || deletedTask) ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-20 left-1/2 z-50 flex min-w-[16rem] -translate-x-1/2 items-center justify-between gap-4 rounded-xl border border-linen bg-surface px-4 py-3 text-sm font-medium text-ink shadow-lg md:bottom-5"
+        >
+          <span>{deletedTask ? "Tugas dihapus." : notice}</span>
+          {deletedTask ? (
+            <button
+              type="button"
+              onClick={() => void undoDelete()}
+              disabled={saving}
+              className="inline-flex items-center gap-1.5 cursor-pointer rounded-lg px-2 py-1 text-xs font-semibold text-sage-deep hover:bg-sage-tint disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Undo2 className="size-3.5" />
+              Urungkan
+            </button>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }
