@@ -59,6 +59,7 @@ export function WorkspaceShell({
   const pathname = usePathname();
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
+  const isCalendarPage = pathname === "/workspace/calendar";
   const userInitial = userName.trim().slice(0, 1).toUpperCase() || "S";
 
   async function handleSignOut() {
@@ -163,7 +164,11 @@ export function WorkspaceShell({
         </div>
       </aside>
 
-      <div className="min-w-0 flex-1">
+      <div
+        className={`min-w-0 flex-1 ${
+          isCalendarPage ? "lg:h-dvh lg:min-h-0" : ""
+        }`}
+      >
         <header className="sticky top-0 z-30 border-b border-linen bg-canvas/95 px-4 py-3 backdrop-blur md:hidden">
           <div className="mx-auto flex max-w-3xl items-center justify-between">
             <Link href="/workspace" aria-label="Sereva" className="rounded-md">
@@ -191,7 +196,13 @@ export function WorkspaceShell({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl px-4 py-6 pb-24 sm:px-6 sm:py-8 sm:pb-24 md:pb-8">
+        <main
+          className={
+            isCalendarPage
+              ? "w-full px-3 py-4 pb-24 sm:px-5 sm:py-5 lg:h-dvh lg:overflow-hidden lg:px-6 lg:py-5 lg:pb-5"
+              : "mx-auto w-full max-w-7xl px-4 py-6 pb-24 sm:px-6 sm:py-8 sm:pb-24 md:pb-8"
+          }
+        >
           {children}
         </main>
       </div>
