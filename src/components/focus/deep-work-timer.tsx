@@ -2,6 +2,7 @@
 
 import {
   CheckCircle2,
+  ChevronDown,
   Expand,
   HeartPulse,
   Minimize,
@@ -273,14 +274,14 @@ export function DeepWorkTimer() {
       className={`sanctuary-backdrop relative flex flex-col justify-between overflow-hidden text-[#ebf2ed] ${
         isFullscreenSanctuary
           ? "fixed inset-0 z-40 min-h-dvh rounded-none"
-          : "rounded-2xl border border-[rgba(235,242,237,0.1)]"
+          : "min-h-[min(42rem,calc(100dvh-12rem))] rounded-2xl border border-[rgba(235,242,237,0.1)] sm:min-h-[42rem]"
       }`}
     >
       {/* Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(235,242,237,0.08)] bg-[#17241e] px-6 py-3.5">
-        <div className="flex min-w-0 flex-1 items-center gap-4">
+      <div className="flex shrink-0 flex-col gap-3 border-b border-[rgba(235,242,237,0.08)] bg-[#17241e] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-6 sm:py-3.5">
+        <div className="flex min-w-0 w-full items-center gap-3 sm:w-auto sm:flex-1 sm:gap-4">
           {isFullscreenSanctuary ? <SerevaLogo inverted /> : null}
-          <div className="min-w-0 flex-1 max-w-md">
+          <div className="relative min-w-0 w-full sm:w-auto sm:flex-1 sm:max-w-md">
             <label htmlFor="focus-task-select" className="sr-only">
               Pilih tugas fokus
             </label>
@@ -296,7 +297,7 @@ export function DeepWorkTimer() {
                   setSecondsLeft(found.estimatedMinutes * 60);
                 }
               }}
-              className="h-9 w-full truncate rounded-lg border border-[rgba(235,242,237,0.12)] bg-[#1f3028] px-3 text-sm text-[#ebf2ed] focus:border-[#52c78e] focus:outline-none"
+              className="block h-10 w-full min-w-0 max-w-full appearance-none truncate rounded-lg border border-[rgba(235,242,237,0.12)] bg-[#1f3028] py-2 pl-3 pr-9 text-sm text-[#ebf2ed] focus:border-[#52c78e] focus:outline-none sm:h-9"
             >
               <option value="" className="bg-[#17241e] text-[#ebf2ed]">
                 Sesi fokus bebas (tanpa tugas tertaut)
@@ -312,6 +313,11 @@ export function DeepWorkTimer() {
                 </option>
               ))}
             </select>
+            <ChevronDown
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-[#9cb2a6]"
+              strokeWidth={1.5}
+            />
           </div>
         </div>
 
@@ -319,7 +325,7 @@ export function DeepWorkTimer() {
           <button
             type="button"
             onClick={handleOverwhelmedTrigger}
-            className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[#e5484d]/30 bg-[#e5484d]/15 px-3 text-xs font-medium text-[#f5b4b6] transition-colors duration-150 hover:bg-[#e5484d]/25"
+            className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#e5484d]/30 bg-[#e5484d]/15 px-3 text-xs font-medium text-[#f5b4b6] transition-colors duration-150 hover:bg-[#e5484d]/25 sm:h-9 sm:flex-none"
           >
             <HeartPulse aria-hidden="true" className="size-4" strokeWidth={1.5} />
             <span>Lagi kewalahan</span>
@@ -328,7 +334,7 @@ export function DeepWorkTimer() {
           <button
             type="button"
             onClick={() => setIsFullscreenSanctuary((prev) => !prev)}
-            className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[rgba(235,242,237,0.12)] bg-[#1f3028] px-3 text-xs font-medium text-[#ebf2ed] transition-colors duration-150 hover:bg-[#283e34]"
+            className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-[rgba(235,242,237,0.12)] bg-[#1f3028] px-3 text-xs font-medium text-[#ebf2ed] transition-colors duration-150 hover:bg-[#283e34] sm:h-9 sm:flex-none"
           >
             {isFullscreenSanctuary ? (
               <>
@@ -347,8 +353,8 @@ export function DeepWorkTimer() {
       </div>
 
       {/* Center Stage — fits cleanly in one desktop viewport */}
-      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-6 py-10 text-center">
-        <div className="relative flex size-60 items-center justify-center sm:size-64">
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-4 py-6 text-center sm:px-6 sm:py-10">
+        <div className="relative flex size-52 shrink-0 items-center justify-center sm:size-60 md:size-64">
           <svg viewBox="0 0 260 260" className="size-full" aria-hidden="true">
             <circle
               cx="130"
@@ -389,11 +395,11 @@ export function DeepWorkTimer() {
           </div>
         </div>
 
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-5 grid w-full max-w-sm grid-cols-[3rem_minmax(0,1fr)] gap-2 sm:mt-7 sm:flex sm:w-auto sm:max-w-none sm:items-center sm:justify-center sm:gap-3">
           <button
             type="button"
             onClick={() => setIsRunning((prev) => !prev)}
-            className="inline-flex h-11 min-w-44 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#ebf2ed] px-5 text-sm font-medium text-[#111c17] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] transition-[background-color,transform] duration-150 active:scale-[0.98] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ebf2ed]"
+            className="col-span-2 inline-flex h-12 w-full min-w-0 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#ebf2ed] px-5 text-sm font-medium text-[#111c17] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] transition-[background-color,transform] duration-150 active:scale-[0.98] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ebf2ed] sm:order-1 sm:h-11 sm:w-auto sm:min-w-44 sm:px-5"
           >
             {isRunning ? (
               <>
@@ -418,7 +424,7 @@ export function DeepWorkTimer() {
             onClick={handleResetTimer}
             aria-label="Ulangi timer"
             title="Ulangi timer"
-            className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[10px] border border-[rgba(235,242,237,0.12)] bg-[#1f3028] text-[#ebf2ed] transition-colors duration-150 hover:bg-[#283e34]"
+            className="col-start-1 row-start-2 inline-flex size-12 cursor-pointer items-center justify-center rounded-[10px] border border-[rgba(235,242,237,0.12)] bg-[#1f3028] text-[#ebf2ed] transition-colors duration-150 hover:bg-[#283e34] sm:order-2 sm:size-11"
           >
             <RotateCcw aria-hidden="true" className="size-4" strokeWidth={1.5} />
           </button>
@@ -426,7 +432,7 @@ export function DeepWorkTimer() {
           <button
             type="button"
             onClick={handleFinishEarly}
-            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-[10px] border border-[rgba(235,242,237,0.12)] bg-[#1f3028] px-4 text-sm font-medium text-[#ebf2ed] transition-colors duration-150 hover:bg-[#283e34]"
+            className="col-start-2 row-start-2 inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-[rgba(235,242,237,0.12)] bg-[#1f3028] px-2 text-xs font-medium text-[#ebf2ed] transition-colors duration-150 hover:bg-[#283e34] sm:order-3 sm:h-11 sm:px-4 sm:text-sm"
           >
             <CheckCircle2
               aria-hidden="true"
@@ -453,7 +459,7 @@ export function DeepWorkTimer() {
       </div>
 
       {/* Bottom Dock */}
-      <div className="flex flex-col justify-between gap-4 border-t border-[rgba(235,242,237,0.08)] bg-[#17241e] px-6 py-3.5 lg:flex-row lg:items-center">
+      <div className="flex flex-col justify-between gap-3 border-t border-[rgba(235,242,237,0.08)] bg-[#17241e] px-4 py-3 sm:px-6 sm:py-3.5 lg:flex-row lg:items-center">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="mr-2 text-xs text-[#82998d]">Durasi</span>
           {DURATION_PRESETS.map((preset) => (
@@ -472,9 +478,9 @@ export function DeepWorkTimer() {
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 inline-flex items-center gap-1.5 text-xs text-[#82998d]">
+        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+            <span className="mr-1 inline-flex shrink-0 items-center gap-1.5 text-xs text-[#82998d]">
               {ambientSound === "none" ? (
                 <VolumeX aria-hidden="true" className="size-4" strokeWidth={1.5} />
               ) : (
@@ -499,7 +505,7 @@ export function DeepWorkTimer() {
             ))}
           </div>
 
-          <div className="flex items-center gap-2 border-l border-[rgba(235,242,237,0.1)] pl-4">
+          <div className="flex items-center gap-2 border-t border-[rgba(235,242,237,0.1)] pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
             <label htmlFor="ambient-volume" className="text-xs text-[#82998d]">
               Volume
             </label>
