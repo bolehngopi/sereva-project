@@ -232,6 +232,14 @@ export function WorkspaceShell({
               <HeartPulse aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.5} />
               <span>Kewalahan</span>
             </Link>
+            <Link
+              href="/workspace/settings"
+              aria-label="Pengaturan profil"
+              title="Pengaturan profil"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-linen bg-surface text-ink-soft transition-colors hover:bg-subtle hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
+            >
+              <Settings aria-hidden="true" className="size-4" strokeWidth={1.5} />
+            </Link>
             <button
               type="button"
               onClick={handleSignOut}
