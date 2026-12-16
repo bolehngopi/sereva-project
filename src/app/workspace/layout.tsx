@@ -27,13 +27,8 @@ export default function WorkspaceLayout({
   return (
     <Suspense
       fallback={
-        <div className="botanical-backdrop flex min-h-screen items-center justify-center">
-          <div className="flex flex-col items-center gap-3 text-center">
-            <div className="size-10 animate-pulse rounded-2xl border border-linen bg-sage-tint" />
-            <p className="text-sm font-medium text-ink-soft">
-              Memuat ruang kerja…
-            </p>
-          </div>
+        <div className="flex min-h-dvh items-center justify-center bg-canvas">
+          <p className="text-sm text-ink-soft">Menyiapkan ruang kerja…</p>
         </div>
       }
     >

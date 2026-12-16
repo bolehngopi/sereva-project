@@ -1,17 +1,7 @@
 "use client";
 
-import {
-  Activity,
-  AlertTriangle,
-  BatteryMedium,
-  Brain,
-  CheckCircle2,
-  Clock,
-  RefreshCw,
-  ShieldCheck,
-  Sparkles,
-  Wind,
-} from "lucide-react";
+import { CheckCircle2, RefreshCw } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -20,19 +10,23 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Legend,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
+import { EnergyRhythmBars } from "@/components/brand/energy-rhythm-bars";
+import { APPLE_EASE, APPLE_SPRING } from "@/components/motion/motion-config";
 import type { BurnoutAnalyticsSummary } from "@/lib/analytics-engine";
+
+type ChartView = "focus_break" | "energy";
 
 export function BurnoutAnalyticsDashboard() {
   const [analytics, setAnalytics] = useState<BurnoutAnalyticsSummary | null>(
     null,
   );
+  const [chartView, setChartView] = useState<ChartView>("focus_break");
   const [loading, setLoading] = useState(true);
   const [seeding, setSeeding] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,12 +36,12 @@ export function BurnoutAnalyticsDashboard() {
     setError(null);
     try {
       const res = await fetch("/api/analytics", { cache: "no-store" });
-      if (!res.ok) throw new Error("Gagal memuat data analitik.");
+      if (!res.ok) throw new Error("Gagal memuat data analitik");
       const data = (await res.json()) as { analytics: BurnoutAnalyticsSummary };
       setAnalytics(data.analytics);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Tidak dapat memuat analitik.",
+        err instanceof Error ? err.message : "Tidak dapat memuat analitik",
       );
     } finally {
       setLoading(false);
@@ -59,7 +53,7 @@ export function BurnoutAnalyticsDashboard() {
     async function fetchInitial() {
       try {
         const res = await fetch("/api/analytics", { cache: "no-store" });
-        if (!res.ok) throw new Error("Gagal memuat data analitik.");
+        if (!res.ok) throw new Error("Gagal memuat data analitik");
         const data = (await res.json()) as {
           analytics: BurnoutAnalyticsSummary;
         };
@@ -70,7 +64,7 @@ export function BurnoutAnalyticsDashboard() {
       } catch (err) {
         if (active) {
           setError(
-            err instanceof Error ? err.message : "Tidak dapat memuat analitik.",
+            err instanceof Error ? err.message : "Tidak dapat memuat analitik",
           );
         }
       } finally {
@@ -83,7 +77,7 @@ export function BurnoutAnalyticsDashboard() {
     };
   }, []);
 
-  async function handleLoadDemoData(reset: boolean) {
+  async function handleLoadDemoData() {
     setSeeding(true);
     setError(null);
     setNotice(null);
@@ -91,18 +85,14 @@ export function BurnoutAnalyticsDashboard() {
       const res = await fetch("/api/demo", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reset }),
+        body: JSON.stringify({ reset: true }),
       });
-      if (!res.ok) throw new Error("Gagal memuat data sampel.");
+      if (!res.ok) throw new Error("Gagal memuat data sampel");
       await loadAnalytics();
-      setNotice(
-        reset
-          ? "Data sampel 7 hari berhasil disegarkan untuk Perencana, Timer, Refleksi CBT, dan Analitik."
-          : "Data sampel 7 hari berhasil dimuat agar kamu bisa langsung melihat grafik tren.",
-      );
+      setNotice("Data sampel 7 hari berhasil disegarkan");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Gagal memperbarui data sampel.",
+        err instanceof Error ? err.message : "Gagal memperbarui data sampel",
       );
     } finally {
       setSeeding(false);
@@ -112,15 +102,15 @@ export function BurnoutAnalyticsDashboard() {
   if (loading) {
     return (
       <div className="flex flex-col gap-6">
-        <div className="calm-card h-48 animate-pulse rounded-2xl" />
+        <div className="h-14 w-64 rounded-xl bg-subtle" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[0, 1, 2, 3].map((k) => (
-            <div key={k} className="calm-card h-28 animate-pulse rounded-3xl" />
+            <div key={k} className="calm-card h-24 rounded-xl" />
           ))}
         </div>
-        <div className="grid gap-6 lg:grid-cols-2">
-          <div className="calm-card h-80 animate-pulse rounded-2xl" />
-          <div className="calm-card h-80 animate-pulse rounded-2xl" />
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="calm-card h-96 rounded-2xl lg:col-span-8" />
+          <div className="calm-card h-96 rounded-2xl lg:col-span-4" />
         </div>
       </div>
     );
@@ -128,80 +118,60 @@ export function BurnoutAnalyticsDashboard() {
 
   if (!analytics) {
     return (
-      <div className="rounded-2xl border border-terracotta/25 bg-terracotta-tint p-5 text-sm text-terracotta">
-        {error || "Data analitik belum bisa dimuat."}
+      <div className="rounded-xl border border-terracotta/25 bg-terracotta-tint p-5 text-sm text-terracotta">
+        {error || "Data analitik belum bisa dimuat"}
       </div>
     );
   }
 
-  const riskTone =
+  const riskDot =
     analytics.burnoutRisk.level === "Tinggi"
-      ? {
-          card: "border-terracotta/25 bg-terracotta-tint/65",
-          badge: "bg-terracotta text-white",
-          scoreText: "text-terracotta",
-          icon: AlertTriangle,
-        }
+      ? "bg-terracotta"
       : analytics.burnoutRisk.level === "Sedang"
-        ? {
-            card: "border-amber-warm/25 bg-amber-tint/70",
-            badge: "bg-amber-warm text-white",
-            scoreText: "text-amber-warm",
-            icon: Activity,
-          }
-        : {
-            card: "border-sage/25 bg-sage-tint/70",
-            badge: "bg-sage text-white",
-            scoreText: "text-sage-deep",
-            icon: ShieldCheck,
-          };
+        ? "bg-amber-warm"
+        : "bg-sage";
 
-  const RiskIcon = riskTone.icon;
+  const riskScoreColor =
+    analytics.burnoutRisk.level === "Tinggi"
+      ? "text-terracotta"
+      : analytics.burnoutRisk.level === "Sedang"
+        ? "text-amber-warm"
+        : "text-sage";
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-linen pb-5">
         <div>
-          <h1 className="font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-            Ritme kerja selama 7 hari.
+          <h1 className="text-[28px] leading-[1.15] font-medium tracking-[-0.02em] text-ink">
+            Analitik 7 hari terakhir
           </h1>
+          <p className="mt-1 text-sm text-ink-soft">
+            Rasio fokus berbanding pemulihan, tren energi, dan sinyal risiko burnout
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            disabled={seeding}
-            onClick={() => handleLoadDemoData(analytics.hasData)}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-sage/25 bg-sage-tint px-4 py-2.5 text-xs font-semibold text-sage-deep transition-colors hover:bg-[#dce8df] disabled:opacity-60"
-          >
-            {analytics.hasData ? (
-              <RefreshCw className="size-3.5" />
-            ) : (
-              <Sparkles className="size-3.5" />
-            )}
-            <span>
-              {seeding
-                ? "Memperbarui data…"
-                : analytics.hasData
-                  ? "Segarkan Data Demo 7 Hari"
-                  : "Muat Data Demo 7 Hari"}
-            </span>
-          </button>
-
-          <Link
-            href="/workspace"
-            className="inline-flex items-center rounded-xl border border-linen bg-surface px-4 py-2.5 text-xs font-semibold text-ink-soft hover:bg-oat hover:text-ink"
-          >
-            Kembali ke Perencana
-          </Link>
-        </div>
+        <button
+          type="button"
+          disabled={seeding}
+          onClick={handleLoadDemoData}
+          className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-[10px] border border-linen-strong bg-surface px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-subtle disabled:opacity-60"
+        >
+          <RefreshCw aria-hidden="true" className="size-4 text-ink-muted" strokeWidth={1.5} />
+          <span>
+            {seeding
+              ? "Memperbarui…"
+              : analytics.hasData
+                ? "Segarkan data 7 hari"
+                : "Muat data 7 hari"}
+          </span>
+        </button>
       </div>
 
       {notice ? (
         <div
           role="status"
-          className="rounded-2xl border border-sage/25 bg-sage-tint px-5 py-3.5 text-sm font-medium text-sage-deep"
+          aria-live="polite"
+          className="rounded-xl border border-sage/20 bg-sage-tint px-4 py-3 text-sm text-sage-deep"
         >
           {notice}
         </div>
@@ -210,334 +180,410 @@ export function BurnoutAnalyticsDashboard() {
       {error ? (
         <div
           role="alert"
-          className="rounded-2xl border border-terracotta/25 bg-terracotta-tint px-5 py-3.5 text-sm font-medium text-terracotta"
+          className="rounded-xl border border-terracotta/25 bg-terracotta-tint px-4 py-3 text-sm text-terracotta"
         >
           {error}
         </div>
       ) : null}
 
-      {/* Kartu Peringatan Dini Risiko Burnout */}
-      <section className={`rounded-3xl border p-5 sm:p-6 ${riskTone.card}`}>
-        <div className="grid items-center gap-5 lg:grid-cols-12">
-          <div className="flex items-center gap-5 lg:col-span-4">
-            <div className="flex size-24 shrink-0 flex-col items-center justify-center rounded-3xl border border-linen bg-surface shadow-xs">
-              <span
-                className={`font-mono text-3xl font-bold tabular-nums ${riskTone.scoreText}`}
-              >
-                {analytics.burnoutRisk.score}
-              </span>
-              <span className="text-[10px] font-semibold tracking-wider text-ink-muted uppercase">
-                / 100 Risiko
-              </span>
-            </div>
-
-            <div>
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold ${riskTone.badge}`}
-              >
-                <RiskIcon className="size-3.5" />
-                Risiko Burnout {analytics.burnoutRisk.level}
-              </span>
-              <h2 className="mt-2.5 font-serif text-lg leading-snug font-semibold text-ink">
-                {analytics.burnoutRisk.headline}
-              </h2>
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-8">
-            <div className="rounded-2xl border border-linen bg-surface/92 p-4.5">
-              <p className="text-[11px] font-bold tracking-wider text-ink-muted uppercase">
-                Sinyal yang Terdeteksi
-              </p>
-              <ul className="mt-2.5 flex flex-col gap-2 text-xs leading-relaxed text-ink-soft">
-                {analytics.burnoutRisk.signals.map((signal) => (
-                  <li key={signal} className="flex items-start gap-2">
-                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-sage" />
-                    <span>{signal}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="rounded-2xl border border-linen bg-surface/92 p-4.5">
-              <p className="text-[11px] font-bold tracking-wider text-sage-deep uppercase">
-                Saran Penyesuaian
-              </p>
-              <ul className="mt-2.5 flex flex-col gap-2 text-xs leading-relaxed text-ink">
-                {analytics.burnoutRisk.recommendations.map((rec) => (
-                  <li key={rec} className="flex items-start gap-2">
-                    <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-sage" />
-                    <span>{rec}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4 Kartu Ringkasan KPI */}
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="calm-card p-4">
-          <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-xs font-semibold">Fokus 7 Hari</span>
-            <Clock className="size-4 text-sage" />
-          </div>
-          <p className="mt-3 font-mono text-3xl font-bold text-ink tabular-nums">
-            {analytics.totals.focusMinutes}
-            <span className="ml-1 text-sm font-medium text-ink-muted">mnt</span>
+      {/* 4 Pure-Number Stat Cards */}
+      <section
+        aria-label="Ringkasan 7 hari"
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        <div className="calm-card rounded-xl p-5">
+          <p className="text-xs text-ink-muted">Fokus 7 hari</p>
+          <p className="mt-2 font-mono text-[28px] leading-none font-medium text-ink tabular-nums">
+            {analytics.totals.focusMinutes} mnt
           </p>
-          <p className="mt-1.5 text-xs text-ink-muted">
-            {analytics.totals.completedTasks} tugas telah dituntaskan
+          <p className="mt-2 text-xs text-ink-soft">
+            {analytics.totals.completedTasks} tugas dituntaskan
           </p>
         </div>
 
-        <div className="calm-card p-4">
-          <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-xs font-semibold">Rasio Pemulihan</span>
-            <Wind className="size-4 text-sage" />
-          </div>
-          <p className="mt-3 font-mono text-3xl font-bold text-ink tabular-nums">
+        <div className="calm-card rounded-xl p-5">
+          <p className="text-xs text-ink-muted">Rasio pemulihan</p>
+          <p className="mt-2 font-mono text-[28px] leading-none font-medium text-ink tabular-nums">
             {analytics.totals.recoveryRatioPercent}%
           </p>
-          <p className="mt-1.5 text-xs text-ink-muted">
-            {analytics.totals.breakMinutes} mnt jeda · target ideal ≥ 15%
+          <p className="mt-2 text-xs text-ink-soft">
+            {analytics.totals.breakMinutes} mnt jeda · target ≥ 15%
           </p>
         </div>
 
-        <div className="calm-card p-4">
-          <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-xs font-semibold">Rata-Rata Energi</span>
-            <BatteryMedium className="size-4 text-amber-warm" />
+        <div className="calm-card rounded-xl p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs text-ink-muted">Rata-rata energi</p>
+            {analytics.totals.avgEnergy !== null ? (
+              <EnergyRhythmBars level={analytics.totals.avgEnergy} />
+            ) : null}
           </div>
-          <p className="mt-3 font-mono text-3xl font-bold text-ink tabular-nums">
+          <p className="mt-2 font-mono text-[28px] leading-none font-medium text-ink tabular-nums">
             {analytics.totals.avgEnergy !== null
               ? `${analytics.totals.avgEnergy}/5`
               : "—"}
           </p>
-          <p className="mt-1.5 text-xs text-ink-muted">
-            {analytics.totals.openHighLoadTasks} tugas berat belum selesai
+          <p className="mt-2 text-xs text-ink-soft">
+            {analytics.totals.openHighLoadTasks} tugas berat masih aktif
           </p>
         </div>
 
-        <div className="calm-card p-4">
-          <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-xs font-semibold">Intervensi Stres</span>
-            <Brain className="size-4 text-terracotta" />
-          </div>
-          <p className="mt-3 font-mono text-3xl font-bold text-ink tabular-nums">
-            {analytics.totals.reflectionsCount + analytics.totals.somaticResets}
-          </p>
-          <p className="mt-1.5 text-xs text-ink-muted">
-            {analytics.totals.reflectionsCount} refleksi CBT ·{" "}
-            {analytics.totals.somaticResets} jeda somatik
-          </p>
-        </div>
-      </section>
-
-      {/* Grafik Utama */}
-      <section className="grid gap-5 lg:grid-cols-2">
-        <div className="calm-card p-5 sm:p-6">
-          <div className="mb-5">
-            <h2 className="font-serif text-xl font-semibold text-ink">
-              Fokus vs. Istirahat (7 Hari Terakhir)
-            </h2>
-            <p className="mt-1 text-xs text-ink-muted">
-              Perbandingan durasi kerja mendalam dengan jeda istirahat &amp;
-              pemulihan somatik.
-            </p>
-          </div>
-
-          <div className="h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={analytics.dailySeries}
-                margin={{ top: 8, right: 12, left: -12, bottom: 0 }}
-              >
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="#e3ded2"
-                  vertical={false}
-                />
-                <XAxis
-                  dataKey="label"
-                  tick={{ fill: "#51635b", fontSize: 12 }}
-                  axisLine={{ stroke: "#e3ded2" }}
-                  tickLine={false}
-                />
-                <YAxis
-                  tick={{ fill: "#768880", fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
-                  unit="m"
-                />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "#fcfbf7",
-                    borderColor: "#e3ded2",
-                    borderRadius: "14px",
-                    fontSize: "12px",
-                  }}
-                />
-                <Legend wrapperStyle={{ fontSize: "12px" }} />
-                <Bar
-                  dataKey="focusMinutes"
-                  name="Fokus Mendalam (mnt)"
-                  fill="#4c705c"
-                  radius={[8, 8, 0, 0]}
-                />
-                <Bar
-                  dataKey="breakMinutes"
-                  name="Istirahat & Pemulihan (mnt)"
-                  fill="#a6c6b3"
-                  radius={[8, 8, 0, 0]}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        <div className="calm-card p-5 sm:p-6">
-          <div className="mb-5">
-            <h2 className="font-serif text-xl font-semibold text-ink">
-              Tren Energi Mental (Skala 1–5)
-            </h2>
-            <p className="mt-1 text-xs text-ink-muted">
-              Memantau fluktuasi energi harian terhadap garis stabil (3,0) agar
-              kelelahan cepat dikenali.
-            </p>
-          </div>
-
-          <div className="h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={analytics.dailySeries}
-                margin={{ top: 8, right: 12, left: -16, bottom: 0 }}
-              >
-                <defs>
-                  <linearGradient id="energyFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#c28538" stopOpacity={0.32} />
-                    <stop offset="95%" stopColor="#c28538" stopOpacity={0.02} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="#e3ded2"
-                  vertical={false}
-                />
-                <XAxis
-                  dataKey="label"
-                  tick={{ fill: "#51635b", fontSize: 12 }}
-                  axisLine={{ stroke: "#e3ded2" }}
-                  tickLine={false}
-                />
-                <YAxis
-                  domain={[1, 5]}
-                  ticks={[1, 2, 3, 4, 5]}
-                  tick={{ fill: "#768880", fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <ReferenceLine
-                  y={3}
-                  stroke="#4c705c"
-                  strokeDasharray="4 4"
-                  label={{
-                    value: "Stabil (3)",
-                    position: "insideTopRight",
-                    fill: "#4c705c",
-                    fontSize: 11,
-                  }}
-                />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "#fcfbf7",
-                    borderColor: "#e3ded2",
-                    borderRadius: "14px",
-                    fontSize: "12px",
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="avgEnergy"
-                  name="Energi Mental"
-                  stroke="#c28538"
-                  strokeWidth={2.75}
-                  fill="url(#energyFill)"
-                  connectNulls
-                  dot={{
-                    r: 4,
-                    fill: "#c28538",
-                    stroke: "#fcfbf7",
-                    strokeWidth: 2,
-                  }}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      </section>
-
-      {/* Frekuensi Pemicu Stres */}
-      <section className="calm-card p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-serif text-xl font-semibold text-ink">
-              Frekuensi Pemicu Stres (Dari Refleksi CBT)
-            </h2>
-            <p className="mt-1 text-xs text-ink-muted">
-              Kenali pemicu kognitif yang paling sering menguras energimu agar
-              bisa ditangani lebih dini.
-            </p>
-          </div>
-          <Link
-            href="/workspace/reframe"
-            className="rounded-xl border border-sage/25 bg-sage-tint px-4 py-2 text-xs font-semibold text-sage-deep hover:bg-[#dce8df]"
+        <div className="calm-card rounded-xl p-5">
+          <p className="text-xs text-ink-muted">Skor risiko burnout</p>
+          <p
+            className={`mt-2 font-mono text-[28px] leading-none font-medium tabular-nums ${riskScoreColor}`}
           >
-            + Catat Refleksi CBT Baru
-          </Link>
+            {analytics.burnoutRisk.score}
+            <span className="ml-1 text-sm font-normal text-ink-muted">/100</span>
+          </p>
+          <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-ink-soft">
+            <span aria-hidden="true" className={`size-1.5 rounded-full ${riskDot}`} />
+            Risiko {analytics.burnoutRisk.level.toLowerCase()}
+          </p>
+        </div>
+      </section>
+
+      {/* Asymmetric Data Layout: 8-Col Primary Chart + 4-Col Bounded Trigger List */}
+      <section className="grid gap-6 lg:grid-cols-12">
+        <div className="calm-card rounded-2xl p-6 lg:col-span-8">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="text-base font-medium text-ink">
+                {chartView === "focus_break"
+                  ? "Fokus dibanding istirahat"
+                  : "Tren energi mental harian"}
+              </h2>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                {chartView === "focus_break"
+                  ? "Menit kerja mendalam dan jeda pemulihan dalam 7 hari terakhir"
+                  : "Rata-rata skor energi 1–5 dibanding garis stabil (3,0)"}
+              </p>
+            </div>
+
+            {/* Apple Spring Segmented Control */}
+            <div
+              role="tablist"
+              aria-label="Pilih grafik utama"
+              className="inline-flex rounded-[11px] bg-subtle p-1"
+            >
+              {(
+                [
+                  { id: "focus_break", label: "Fokus & jeda" },
+                  { id: "energy", label: "Tren energi" },
+                ] as const
+              ).map((tab) => {
+                const active = chartView === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setChartView(tab.id)}
+                    className={`relative h-8 cursor-pointer rounded-lg px-3 text-xs font-medium transition-colors duration-150 ${
+                      active ? "text-ink" : "text-ink-muted hover:text-ink"
+                    }`}
+                  >
+                    {active ? (
+                      <motion.span
+                        layoutId="analytics-tab-pill"
+                        transition={APPLE_SPRING}
+                        className="absolute inset-0 rounded-lg bg-surface shadow-[0_1px_2px_rgba(20,38,29,0.08)]"
+                      />
+                    ) : null}
+                    <span className="relative z-10">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="h-80 min-h-[320px] w-full">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={chartView}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18, ease: APPLE_EASE }}
+                className="h-full w-full"
+              >
+                {chartView === "focus_break" ? (
+                  <ResponsiveContainer width="100%" height={320}>
+                    <BarChart
+                      data={analytics.dailySeries}
+                      margin={{ top: 8, right: 8, left: -12, bottom: 0 }}
+                    >
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke="rgba(20, 38, 29, 0.08)"
+                        vertical={false}
+                      />
+                      <XAxis
+                        dataKey="label"
+                        tick={{
+                          fill: "#597064",
+                          fontSize: 12,
+                          fontFamily: "var(--font-jetbrains)",
+                        }}
+                        axisLine={{ stroke: "rgba(20, 38, 29, 0.08)" }}
+                        tickLine={false}
+                      />
+                      <YAxis
+                        tick={{
+                          fill: "#597064",
+                          fontSize: 11,
+                          fontFamily: "var(--font-jetbrains)",
+                        }}
+                        axisLine={false}
+                        tickLine={false}
+                        unit="m"
+                      />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "#fcfdfb",
+                          borderColor: "rgba(20, 38, 29, 0.12)",
+                          borderRadius: "10px",
+                          fontSize: "12px",
+                          color: "#14261d",
+                        }}
+                      />
+                      <Bar
+                        dataKey="focusMinutes"
+                        name="Fokus (mnt)"
+                        fill="#1f6b48"
+                        radius={[4, 4, 0, 0]}
+                        maxBarSize={28}
+                      />
+                      <Bar
+                        dataKey="breakMinutes"
+                        name="Jeda (mnt)"
+                        fill="#cfded3"
+                        radius={[4, 4, 0, 0]}
+                        maxBarSize={28}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <ResponsiveContainer width="100%" height={320}>
+                    <AreaChart
+                      data={analytics.dailySeries}
+                      margin={{ top: 8, right: 8, left: -16, bottom: 0 }}
+                    >
+                      <defs>
+                        <linearGradient
+                          id="energyFill"
+                          x1="0"
+                          y1="0"
+                          x2="0"
+                          y2="1"
+                        >
+                          <stop
+                            offset="5%"
+                            stopColor="#1f6b48"
+                            stopOpacity={0.2}
+                          />
+                          <stop
+                            offset="95%"
+                            stopColor="#1f6b48"
+                            stopOpacity={0.01}
+                          />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke="rgba(20, 38, 29, 0.08)"
+                        vertical={false}
+                      />
+                      <XAxis
+                        dataKey="label"
+                        tick={{
+                          fill: "#597064",
+                          fontSize: 12,
+                          fontFamily: "var(--font-jetbrains)",
+                        }}
+                        axisLine={{ stroke: "rgba(20, 38, 29, 0.08)" }}
+                        tickLine={false}
+                      />
+                      <YAxis
+                        domain={[1, 5]}
+                        ticks={[1, 2, 3, 4, 5]}
+                        tick={{
+                          fill: "#597064",
+                          fontSize: 11,
+                          fontFamily: "var(--font-jetbrains)",
+                        }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <ReferenceLine
+                        y={3}
+                        stroke="#597064"
+                        strokeDasharray="4 4"
+                        label={{
+                          value: "Stabil (3)",
+                          position: "insideTopRight",
+                          fill: "#597064",
+                          fontSize: 11,
+                        }}
+                      />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "#fcfdfb",
+                          borderColor: "rgba(20, 38, 29, 0.12)",
+                          borderRadius: "10px",
+                          fontSize: "12px",
+                          color: "#14261d",
+                        }}
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="avgEnergy"
+                        name="Energi mental"
+                        stroke="#1f6b48"
+                        strokeWidth={2}
+                        fill="url(#energyFill)"
+                        connectNulls
+                        dot={{
+                          r: 3.5,
+                          fill: "#1f6b48",
+                          stroke: "#fcfdfb",
+                          strokeWidth: 2,
+                        }}
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          <div className="mt-4 flex items-center gap-5 border-t border-linen pt-3 text-xs text-ink-muted">
+            {chartView === "focus_break" ? (
+              <>
+                <span className="inline-flex items-center gap-2">
+                  <span aria-hidden="true" className="size-2.5 rounded-xs bg-sage" />
+                  Fokus mendalam (mnt)
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <span aria-hidden="true" className="size-2.5 rounded-xs bg-[#cfded3]" />
+                  Istirahat &amp; somatik (mnt)
+                </span>
+              </>
+            ) : (
+              <span className="inline-flex items-center gap-2">
+                <span aria-hidden="true" className="size-2.5 rounded-xs bg-sage" />
+                Skor energi mental (1–5) · garis putus-putus = batas stabil
+              </span>
+            )}
+          </div>
         </div>
 
-        {analytics.triggerFrequency.length === 0 ? (
-          <div className="mt-5 rounded-2xl border border-dashed border-linen-strong bg-canvas/60 px-4 py-8 text-center text-xs text-ink-muted">
-            Belum ada pemicu stres yang tercatat dalam 7 hari terakhir. Lakukan{" "}
+        {/* Bounded Narrow Ranked List (4 cols) */}
+        <aside className="calm-card flex flex-col justify-between overflow-hidden rounded-2xl lg:col-span-4">
+          <div className="flex flex-1 flex-col">
+            <div className="flex items-center justify-between border-b border-linen px-5 py-4">
+              <h2 className="text-sm font-medium text-ink">
+                Pemicu stres dominan
+              </h2>
+              <span className="font-mono text-xs text-ink-muted tabular-nums">
+                {analytics.totals.reflectionsCount} CBT
+              </span>
+            </div>
+
+            {analytics.triggerFrequency.length === 0 ? (
+              <div className="px-5 py-10 text-center text-sm text-ink-muted">
+                Belum ada pemicu stres tercatat dalam 7 hari terakhir
+              </div>
+            ) : (
+              <div className="serene-scroll max-h-[340px] divide-y divide-linen overflow-y-auto overscroll-contain">
+                {analytics.triggerFrequency.map((item, idx) => {
+                  const maxCount = analytics.triggerFrequency[0]?.count || 1;
+                  const widthPercent = Math.max(
+                    12,
+                    Math.round((item.count / maxCount) * 100),
+                  );
+                  return (
+                    <div key={item.category} className="px-5 py-4">
+                      <div className="flex items-center justify-between gap-2 text-sm">
+                        <span className="font-medium text-ink">
+                          {item.label}
+                        </span>
+                        <span className="font-mono text-xs text-ink-soft tabular-nums">
+                          {item.count}x
+                        </span>
+                      </div>
+                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-subtle">
+                        <div
+                          className={`h-full rounded-full ${
+                            idx === 0 ? "bg-terracotta" : "bg-ink-muted/45"
+                          }`}
+                          style={{ width: `${widthPercent}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="border-t border-linen bg-canvas px-5 py-3.5">
             <Link
               href="/workspace/reframe"
-              className="font-semibold text-sage-deep underline"
+              className="text-xs font-medium text-sage hover:underline"
             >
-              Refleksi CBT Mikro
-            </Link>{" "}
-            atau klik <strong>Muat Data Demo 7 Hari</strong> di atas.
+              Catat refleksi CBT baru
+            </Link>
           </div>
-        ) : (
-          <div className="mt-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-            {analytics.triggerFrequency.map((item) => {
-              const maxCount = analytics.triggerFrequency[0]?.count || 1;
-              const widthPercent = Math.max(
-                14,
-                Math.round((item.count / maxCount) * 100),
-              );
-              return (
-                <div key={item.category} className="calm-subcard rounded-2xl p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-ink">
-                      {item.label}
-                    </span>
-                    <span className="rounded-full bg-terracotta-tint px-2.5 py-0.5 font-mono text-xs font-bold text-terracotta">
-                      {item.count}x
-                    </span>
-                  </div>
-                  <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-oat">
-                    <div
-                      className="h-full rounded-full bg-terracotta transition-all"
-                      style={{ width: `${widthPercent}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
+        </aside>
+      </section>
+
+      {/* Burnout Signals & Actionable Recommendations */}
+      <section className="calm-card overflow-hidden rounded-2xl">
+        <div className="border-b border-linen px-6 py-4">
+          <h2 className="text-base font-medium text-ink">
+            {analytics.burnoutRisk.headline}
+          </h2>
+          <p className="mt-0.5 text-xs text-ink-muted">
+            Ringkasan sinyal kelelahan dan langkah penyesuaian yang disarankan
+          </p>
+        </div>
+
+        <div className="grid divide-y divide-linen md:grid-cols-2 md:divide-x md:divide-y-0">
+          <div className="p-6">
+            <p className="text-xs font-medium text-ink-muted">
+              Sinyal terdeteksi
+            </p>
+            <ul className="mt-3 flex flex-col gap-2.5 text-sm leading-relaxed text-ink-soft">
+              {analytics.burnoutRisk.signals.map((signal) => (
+                <li key={signal} className="flex items-start gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className={`mt-2 size-1.5 shrink-0 rounded-full ${riskDot}`}
+                  />
+                  <span>{signal}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-        )}
+
+          <div className="bg-canvas/60 p-6">
+            <p className="text-xs font-medium text-sage">Saran penyesuaian</p>
+            <ul className="mt-3 flex flex-col gap-2.5 text-sm leading-relaxed text-ink">
+              {analytics.burnoutRisk.recommendations.map((rec) => (
+                <li key={rec} className="flex items-start gap-2.5">
+                  <CheckCircle2
+                    aria-hidden="true"
+                    className="mt-0.5 size-4 shrink-0 text-sage"
+                    strokeWidth={1.5}
+                  />
+                  <span>{rec}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </section>
     </div>
   );

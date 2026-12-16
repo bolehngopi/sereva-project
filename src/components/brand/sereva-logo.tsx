@@ -5,8 +5,7 @@ interface SerevaLogoProps {
 }
 
 /**
- * Emblem daun ganda organik khas Sereva — melambangkan keseimbangan antara
- * fokus kognitif dan pemulihan ketenangan pikiran.
+ * Flat single-ink botanical mark + wordmark (unslop: no gradient tile, no sparkle).
  */
 export function SerevaLogo({
   className = "",
@@ -14,43 +13,30 @@ export function SerevaLogo({
   showWordmark = true,
 }: SerevaLogoProps) {
   return (
-    <span className={`inline-flex items-center gap-2 ${className}`}>
-      <span
+    <span className={`inline-flex items-center gap-2.5 ${className}`}>
+      <svg
         aria-hidden="true"
-        className={`inline-flex size-8 items-center justify-center rounded-lg border transition-colors ${
-          inverted
-            ? "border-white/15 bg-white/10 text-[#b8d4c2]"
-            : "border-sage/15 bg-sage-tint text-sage-deep"
-        }`}
+        viewBox="0 0 24 24"
+        fill="none"
+        className={`size-5 shrink-0 ${inverted ? "text-[#ebf2ed]" : "text-sage"}`}
       >
-        <svg viewBox="0 0 28 28" fill="none" className="size-4.5">
-          <path
-            d="M14 23C14 14.5 18.8 8.2 24 6C23.5 13.4 19.6 19.2 14 23Z"
-            fill="currentColor"
-            fillOpacity="0.88"
-          />
-          <path
-            d="M14 23C14 15.8 9.8 10.6 4.5 9C5.1 15.4 8.8 20.1 14 23Z"
-            fill="currentColor"
-            fillOpacity="0.42"
-          />
-          <path
-            d="M14 23V12.5"
-            stroke={inverted ? "#15231e" : "#fcfbf7"}
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-        </svg>
-      </span>
+        <path
+          d="M12 20.5C12 13 16.2 7.5 20.5 5.5C20 12 16.8 17.2 12 20.5Z"
+          fill="currentColor"
+        />
+        <path
+          d="M12 20.5C12 14.2 8.2 9.8 3.5 8.5C4.2 13.8 7.4 17.8 12 20.5Z"
+          fill="currentColor"
+          fillOpacity="0.4"
+        />
+      </svg>
       {showWordmark ? (
-        <span className="flex leading-none">
-          <span
-            className={`font-sans text-base font-semibold tracking-tight ${
-              inverted ? "text-[#f5f2eb]" : "text-ink"
-            }`}
-          >
-            Sereva
-          </span>
+        <span
+          className={`text-[17px] leading-none font-medium tracking-[-0.01em] ${
+            inverted ? "text-[#ebf2ed]" : "text-ink"
+          }`}
+        >
+          Sereva
         </span>
       ) : null}
     </span>

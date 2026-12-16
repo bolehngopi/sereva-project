@@ -1,30 +1,48 @@
 @import "tailwindcss";
 
 :root {
-  /* Ultra-soothing warm paper palette — zero harsh pure-white glare */
-  --bg-canvas: #f5f2ea;
-  --bg-surface: #fcfbf7;
-  --bg-oat: #ece7dc;
-  --bg-sage-tint: #e7f0e9;
+  /* Calm Green Comfy × Apple HIG × Unslop Token System
+     All foreground/background text pairs computed >= 4.8:1 WCAG AA */
+  --bg-canvas: #f3f6f1;
+  --bg-surface: #fcfdfb;
+  --bg-subtle: #e9efe9;
+  --bg-oat: #dfe8e0;
+  --bg-sage-tint: #e3f0e7;
   --bg-amber-tint: #f8efde;
-  --bg-terracotta-tint: #f7e9e4;
+  --bg-terracotta-tint: #f8e9e5;
 
-  --ink-primary: #1f2d27;
-  --ink-secondary: #51635b;
-  --ink-muted: #768880;
+  /* 3 quiet botanical-charcoal ink roles */
+  --ink-primary: #14261d;
+  --ink-secondary: #41584c;
+  --ink-muted: #597064;
 
-  --accent-sage: #4c705c;
-  --accent-sage-deep: #375645;
-  --accent-amber: #c28538;
-  --accent-terracotta: #bc5d44;
+  /* Serene botanical sage accent (6.2:1 with white text) + restrained semantics */
+  --accent-sage: #1f6b48;
+  --accent-sage-deep: #175237;
+  --accent-amber: #a36418;
+  --accent-terracotta: #b54534;
 
-  --border-soft: rgba(31, 45, 39, 0.085);
-  --border-strong: rgba(31, 45, 39, 0.16);
+  /* Quiet hairline separators */
+  --border-soft: rgba(20, 38, 29, 0.085);
+  --border-strong: rgba(20, 38, 29, 0.16);
+
+  /* Apple Liquid Glass (STRICTLY for floating functional layer only) */
+  --glass-bg: rgba(252, 253, 251, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.72);
+  --glass-highlight: rgba(255, 255, 255, 0.85);
+
+  /* Apple & Unslop motion curves */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-fast: 150ms;
+  --dur-medium: 220ms;
+  --dur-slow: 360ms;
 }
 
 @theme inline {
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
   --color-oat: var(--bg-oat);
   --color-sage-tint: var(--bg-sage-tint);
   --color-amber-tint: var(--bg-amber-tint);
@@ -42,70 +60,152 @@
   --color-linen: var(--border-soft);
   --color-linen-strong: var(--border-strong);
 
-  --radius-xl: 0.625rem;
-  --radius-2xl: 0.75rem;
-  --radius-3xl: 0.875rem;
+  --font-sans: var(--font-instrument), -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-instrument), -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
 
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
-  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  touch-action: manipulation;
 }
 
-/* A quiet, low-contrast wash keeps the page calm without competing with content. */
-.botanical-backdrop {
-  background-color: var(--bg-canvas);
-  background-image: radial-gradient(
-    ellipse 75% 55% at 50% 0%,
-    rgba(132, 170, 145, 0.12),
-    transparent 70%
-  );
-}
-
+/* Content layer: opaque calm paper surface — NEVER glass (Apple HIG liquid-glass.md) */
 .calm-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-soft);
-  border-radius: 0.875rem;
-  box-shadow: 0 4px 16px -10px rgba(31, 45, 39, 0.12);
+  box-shadow: 0 1px 2px rgba(20, 38, 29, 0.04);
 }
 
-.calm-subcard {
-  background-color: rgba(245, 242, 234, 0.65);
-  border: 1px solid rgba(31, 45, 39, 0.07);
-  border-radius: 0.75rem;
+.calm-floating {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  box-shadow:
+    0 1px 2px rgba(20, 38, 29, 0.04),
+    0 12px 32px -12px rgba(20, 38, 29, 0.1);
 }
 
-/* Deep Forest Sanctuary backdrop for SER-6 Focus Mode */
+/* Functional layer ONLY: Apple Liquid Glass for floating navbars & floating tab bars */
+.liquid-glass {
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  backdrop-filter: blur(24px) saturate(145%);
+  border: 1px solid var(--border-soft);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 4px 16px -6px rgba(20, 38, 29, 0.08);
+}
+
+/* Calm Deep Forest Sanctuary for SER-6 Focus Mode — matte, serene, zero neon */
 .sanctuary-backdrop {
-  background-color: #15231e;
-  background-image:
-    radial-gradient(circle at 50% 32%, rgba(105, 148, 123, 0.22), transparent 56%),
-    radial-gradient(circle at 16% 84%, rgba(194, 133, 56, 0.1), transparent 44%),
-    linear-gradient(180deg, #15231e 0%, #1c2f27 100%);
+  background-color: #111c17;
 }
 
-@keyframes breathePulse {
-  0%, 100% {
-    transform: scale(0.92);
-    opacity: 0.45;
-  }
-  50% {
-    transform: scale(1.12);
-    opacity: 0.85;
-  }
+/* Keycaps for real desktop keyboard shortcuts */
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--ink-muted);
 }
 
-.animate-breathe-slow {
-  animation: breathePulse 8s ease-in-out infinite;
+.keycap-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 5px;
+  border: 1px solid rgba(235, 242, 237, 0.16);
+  background-color: rgba(235, 242, 237, 0.07);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  color: #a6bab0;
+}
+
+/* Apple Sheet grabber pill */
+.sheet-grabber {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: rgba(20, 38, 29, 0.18);
+}
+
+/* macOS-inspired quiet thin scrollbar for bounded internal lists */
+.serene-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(20, 38, 29, 0.18) transparent;
+}
+
+.serene-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.serene-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.serene-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(20, 38, 29, 0.16);
+  border-radius: 999px;
+}
+
+.serene-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(20, 38, 29, 0.28);
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Apple HIG Accessibility: Reduced Transparency */
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-glass {
+    background-color: var(--bg-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Apple HIG Accessibility: Increased Contrast */
+@media (prefers-contrast: more) {
+  :root {
+    --ink-secondary: #263b30;
+    --ink-muted: #394f43;
+    --border-soft: rgba(20, 38, 29, 0.24);
+    --border-strong: rgba(20, 38, 29, 0.4);
+  }
+}
+
+/* Apple HIG & WCAG Accessibility: Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -25,11 +25,11 @@ import type { CognitiveLoadLevel, PlannerTaskItem } from "@/lib/planner-engine";
 import { SomaticGuideOverlay } from "./somatic-guide-modal";
 
 const DURATION_PRESETS = [
-  { label: "1m Demo", minutes: 1 },
-  { label: "15 mnt", minutes: 15 },
-  { label: "25 mnt", minutes: 25 },
-  { label: "35 mnt", minutes: 35 },
-  { label: "45 mnt", minutes: 45 },
+  { label: "1m", minutes: 1 },
+  { label: "15m", minutes: 15 },
+  { label: "25m", minutes: 25 },
+  { label: "35m", minutes: 35 },
+  { label: "45m", minutes: 45 },
 ] as const;
 
 const LOAD_LABEL: Record<CognitiveLoadLevel, string> = {
@@ -95,7 +95,7 @@ export function DeepWorkTimer() {
           setSelectedTaskId(openTasks[0].id);
         }
       } catch {
-        // abaikan
+        // non-blocking
       }
     }
     void fetchTasks();
@@ -137,8 +137,8 @@ export function DeepWorkTimer() {
         if (res.ok) {
           setSessionNotice(
             payload.type === "FOCUS"
-              ? `Sesi fokus (${Math.max(1, Math.round(payload.actualSecs / 60))} mnt) tercatat ke Analitik Burnout.`
-              : "Jeda pemulihan somatik berhasil dicatat ke rasio istirahatmu.",
+              ? `Sesi fokus (${Math.max(1, Math.round(payload.actualSecs / 60))} mnt) tercatat ke analitik`
+              : "Jeda pemulihan somatik tercatat ke rasio istirahat",
           );
         }
       } catch {
@@ -173,15 +173,30 @@ export function DeepWorkTimer() {
   }, [isRunning, plannedMinutes, markTaskDoneOnFinish, logSession]);
 
   useEffect(() => {
-    if (!isFullscreenSanctuary) return;
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
+      if (somaticOpen) return;
+      if (e.key === "Escape" && isFullscreenSanctuary) {
         setIsFullscreenSanctuary(false);
+        return;
+      }
+      if (e.code === "Space") {
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName.toLowerCase();
+        if (
+          tag !== "input" &&
+          tag !== "textarea" &&
+          tag !== "select" &&
+          tag !== "button" &&
+          tag !== "a"
+        ) {
+          e.preventDefault();
+          setIsRunning((prev) => !prev);
+        }
       }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isFullscreenSanctuary]);
+  }, [isFullscreenSanctuary, somaticOpen]);
 
   function handleSelectAmbient(sound: AmbientSoundId) {
     setAmbientSound(sound);
@@ -255,111 +270,101 @@ export function DeepWorkTimer() {
 
   const sanctuaryContent = (
     <div
-      className={`sanctuary-backdrop relative flex flex-col justify-between overflow-hidden text-[#f5f2eb] shadow-xl transition-all ${
+      className={`sanctuary-backdrop relative flex flex-col justify-between overflow-hidden text-[#ebf2ed] ${
         isFullscreenSanctuary
-          ? "fixed inset-0 z-40 min-h-screen rounded-none px-6 py-8 sm:px-12"
-          : "rounded-2xl border border-[#2d4339] p-5 sm:p-7"
+          ? "fixed inset-0 z-40 min-h-dvh rounded-none"
+          : "rounded-2xl border border-[rgba(235,242,237,0.1)]"
       }`}
     >
-      {/* Baris Atas */}
-      <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          {isFullscreenSanctuary ? (
-            <SerevaLogo inverted />
-          ) : (
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-medium text-[#cbe0d3]">
-              <Wind className="size-3.5" />
-              <span>Ruang Fokus Mendalam</span>
-            </span>
-          )}
+      {/* Top Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(235,242,237,0.08)] bg-[#17241e] px-6 py-3.5">
+        <div className="flex min-w-0 flex-1 items-center gap-4">
+          {isFullscreenSanctuary ? <SerevaLogo inverted /> : null}
+          <div className="min-w-0 flex-1 max-w-md">
+            <label htmlFor="focus-task-select" className="sr-only">
+              Pilih tugas fokus
+            </label>
+            <select
+              id="focus-task-select"
+              value={selectedTaskId}
+              onChange={(e) => {
+                const nextId = e.target.value;
+                setSelectedTaskId(nextId);
+                const found = tasks.find((t) => t.id === nextId);
+                if (found && !isRunning) {
+                  setPlannedMinutes(found.estimatedMinutes);
+                  setSecondsLeft(found.estimatedMinutes * 60);
+                }
+              }}
+              className="h-9 w-full truncate rounded-lg border border-[rgba(235,242,237,0.12)] bg-[#1f3028] px-3 text-sm text-[#ebf2ed] focus:border-[#52c78e] focus:outline-none"
+            >
+              <option value="" className="bg-[#17241e] text-[#ebf2ed]">
+                Sesi fokus bebas (tanpa tugas tertaut)
+              </option>
+              {tasks.map((task) => (
+                <option
+                  key={task.id}
+                  value={task.id}
+                  className="bg-[#17241e] text-[#ebf2ed]"
+                >
+                  [{LOAD_LABEL[task.cognitiveLoad]}] {task.title} (
+                  {task.estimatedMinutes} mnt)
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handleOverwhelmedTrigger}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#e39c88]/40 bg-[#bc5d44]/30 px-4 py-2 text-xs font-semibold text-[#ffe0d7] transition-colors hover:bg-[#bc5d44]/45"
+            className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[#e5484d]/30 bg-[#e5484d]/15 px-3 text-xs font-medium text-[#f5b4b6] transition-colors duration-150 hover:bg-[#e5484d]/25"
           >
-            <HeartPulse className="size-4" />
-            <span>Lagi Kewalahan</span>
+            <HeartPulse aria-hidden="true" className="size-4" strokeWidth={1.5} />
+            <span>Lagi kewalahan</span>
           </button>
 
           <button
             type="button"
             onClick={() => setIsFullscreenSanctuary((prev) => !prev)}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs font-medium text-[#dbe8e0] transition-colors hover:bg-white/20"
+            className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[rgba(235,242,237,0.12)] bg-[#1f3028] px-3 text-xs font-medium text-[#ebf2ed] transition-colors duration-150 hover:bg-[#283e34]"
           >
             {isFullscreenSanctuary ? (
               <>
-                <Minimize className="size-3.5" />
-                <span>Keluar Layar Penuh</span>
+                <Minimize aria-hidden="true" className="size-4" strokeWidth={1.5} />
+                <span>Keluar</span>
+                <kbd className="keycap-dark">Esc</kbd>
               </>
             ) : (
               <>
-                <Expand className="size-3.5" />
-                <span>Mode Layar Penuh</span>
+                <Expand aria-hidden="true" className="size-4" strokeWidth={1.5} />
+                <span>Layar penuh</span>
               </>
             )}
           </button>
         </div>
       </div>
 
-      {/* Tengah: Tugas Aktif & Ring Timer */}
-      <div className="mx-auto my-8 flex w-full max-w-2xl flex-col items-center text-center">
-        <div className="mb-6 w-full max-w-md">
-          <label
-            htmlFor="focus-task-select"
-            className="text-[11px] font-semibold tracking-[0.14em] text-[#9cb6a7] uppercase"
-          >
-            Satu Fokus Saat Ini
-          </label>
-          <select
-            id="focus-task-select"
-            value={selectedTaskId}
-            onChange={(e) => {
-              const nextId = e.target.value;
-              setSelectedTaskId(nextId);
-              const found = tasks.find((t) => t.id === nextId);
-              if (found && !isRunning) {
-                setPlannedMinutes(found.estimatedMinutes);
-                setSecondsLeft(found.estimatedMinutes * 60);
-              }
-            }}
-            className="mt-2.5 w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-medium text-white focus:border-[#9fc3ad] focus:outline-none"
-          >
-            <option value="" className="bg-[#182821] text-white">
-              Sesi Fokus Bebas (Tanpa tugas tertaut)
-            </option>
-            {tasks.map((task) => (
-              <option
-                key={task.id}
-                value={task.id}
-                className="bg-[#182821] text-white"
-              >
-                [{LOAD_LABEL[task.cognitiveLoad]}] {task.title} (
-                {task.estimatedMinutes} mnt)
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="relative flex size-64 items-center justify-center sm:size-72">
+      {/* Center Stage — fits cleanly in one desktop viewport */}
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-6 py-10 text-center">
+        <div className="relative flex size-60 items-center justify-center sm:size-64">
           <svg viewBox="0 0 260 260" className="size-full" aria-hidden="true">
             <circle
               cx="130"
               cy="130"
               r={radius}
-              fill="rgba(255,255,255,0.03)"
-              stroke="rgba(184, 212, 194, 0.16)"
-              strokeWidth="6"
+              fill="none"
+              stroke="rgba(235, 242, 237, 0.09)"
+              strokeWidth="2.5"
             />
             <circle
               cx="130"
               cy="130"
               r={radius}
               fill="none"
-              stroke="#9fc3ad"
-              strokeWidth="6"
+              stroke="#52c78e"
+              strokeWidth="3"
               strokeLinecap="round"
               strokeDasharray={circumference}
               strokeDashoffset={circumference * (1 - progress)}
@@ -368,33 +373,98 @@ export function DeepWorkTimer() {
             />
           </svg>
 
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="font-mono text-5xl font-semibold tracking-tight text-white tabular-nums sm:text-6xl">
+          <div className="absolute inset-0 flex flex-col items-center justify-center px-4">
+            <span className="font-mono text-5xl font-normal tracking-tight text-[#ebf2ed] tabular-nums sm:text-[52px]">
               {formatClock(secondsLeft)}
             </span>
-            <span className="mt-2 text-xs font-medium text-[#a5c1b0]">
+            <span className="mt-2 text-xs text-[#9cb2a6]">
               {isRunning
-                ? "Sesi fokus sedang berjalan…"
+                ? "Sesi fokus berjalan"
                 : secondsLeft === 0
-                  ? "Sesi selesai — waktunya jeda"
+                  ? "Sesi selesai, waktunya jeda"
                   : selectedTask
-                    ? `Beban ${LOAD_LABEL[selectedTask.cognitiveLoad]}`
-                    : "Siap dimulai kapan saja"}
+                    ? `Beban ${LOAD_LABEL[selectedTask.cognitiveLoad].toLowerCase()}`
+                    : "Siap dimulai"}
             </span>
           </div>
         </div>
 
-        {/* Pilihan Durasi */}
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => setIsRunning((prev) => !prev)}
+            className="inline-flex h-11 min-w-44 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#ebf2ed] px-5 text-sm font-medium text-[#111c17] shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] transition-[background-color,transform] duration-150 active:scale-[0.98] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ebf2ed]"
+          >
+            {isRunning ? (
+              <>
+                <Pause aria-hidden="true" className="size-4" strokeWidth={1.5} />
+                <span>Jeda</span>
+              </>
+            ) : (
+              <>
+                <Play aria-hidden="true" className="size-4" strokeWidth={1.5} />
+                <span>
+                  {secondsLeft < totalSeconds ? "Lanjutkan" : "Mulai fokus"}
+                </span>
+              </>
+            )}
+            <kbd className="hidden rounded border border-[#111c17]/20 bg-[#111c17]/8 px-1.5 py-0.5 font-mono text-[11px] leading-none text-[#111c17]/70 sm:inline-flex">
+              Space
+            </kbd>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleResetTimer}
+            aria-label="Ulangi timer"
+            title="Ulangi timer"
+            className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[10px] border border-[rgba(235,242,237,0.12)] bg-[#1f3028] text-[#ebf2ed] transition-colors duration-150 hover:bg-[#283e34]"
+          >
+            <RotateCcw aria-hidden="true" className="size-4" strokeWidth={1.5} />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleFinishEarly}
+            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-[10px] border border-[rgba(235,242,237,0.12)] bg-[#1f3028] px-4 text-sm font-medium text-[#ebf2ed] transition-colors duration-150 hover:bg-[#283e34]"
+          >
+            <CheckCircle2
+              aria-hidden="true"
+              className="size-4 text-[#52c78e]"
+              strokeWidth={1.5}
+            />
+            <span>Selesai &amp; catat</span>
+          </button>
+        </div>
+
+        {selectedTask ? (
+          <label className="mt-4 inline-flex cursor-pointer items-center gap-2 text-xs text-[#9cb2a6] select-none">
+            <input
+              type="checkbox"
+              checked={markTaskDoneOnFinish}
+              onChange={(e) => setMarkTaskDoneOnFinish(e.target.checked)}
+              className="size-4 rounded accent-[#52c78e]"
+            />
+            <span>
+              Tandai &ldquo;{selectedTask.title}&rdquo; selesai saat dicatat
+            </span>
+          </label>
+        ) : null}
+      </div>
+
+      {/* Bottom Dock */}
+      <div className="flex flex-col justify-between gap-4 border-t border-[rgba(235,242,237,0.08)] bg-[#17241e] px-6 py-3.5 lg:flex-row lg:items-center">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-2 text-xs text-[#82998d]">Durasi</span>
           {DURATION_PRESETS.map((preset) => (
             <button
               key={preset.minutes}
               type="button"
               onClick={() => handleSelectDuration(preset.minutes)}
-              className={`cursor-pointer rounded-xl border px-3.5 py-1.5 font-mono text-xs font-semibold transition-all ${
+              className={`h-8 cursor-pointer rounded-lg border px-3 font-mono text-xs tabular-nums transition-colors duration-150 ${
                 plannedMinutes === preset.minutes
-                  ? "border-[#9fc3ad] bg-[#e7f1ea] text-[#172720]"
-                  : "border-white/15 bg-white/5 text-[#c8dcd0] hover:bg-white/15"
+                  ? "border-[rgba(235,242,237,0.22)] bg-[#24382f] font-medium text-[#ebf2ed]"
+                  : "border-transparent text-[#9cb2a6] hover:bg-[#1f3028] hover:text-[#ebf2ed]"
               }`}
             >
               {preset.label}
@@ -402,72 +472,15 @@ export function DeepWorkTimer() {
           ))}
         </div>
 
-        {/* Tombol Kontrol */}
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={() => setIsRunning((prev) => !prev)}
-            className="inline-flex min-h-12 min-w-44 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#e7f1ea] px-6 text-sm font-bold text-[#172720] shadow-md transition-all hover:bg-white"
-          >
-            {isRunning ? (
-              <>
-                <Pause className="size-4" />
-                <span>Jeda Sebentar</span>
-              </>
-            ) : (
-              <>
-                <Play className="size-4" />
-                <span>
-                  {secondsLeft < totalSeconds ? "Lanjutkan Fokus" : "Mulai Fokus"}
-                </span>
-              </>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleResetTimer}
-            title="Ulangi timer"
-            className="inline-flex size-12 cursor-pointer items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-[#dbe8e0] transition-colors hover:bg-white/20"
-          >
-            <RotateCcw className="size-4" />
-            <span className="sr-only">Ulangi timer</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleFinishEarly}
-            className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl border border-[#9fc3ad]/35 bg-[#4c705c]/45 px-4 text-xs font-semibold text-[#e7f1ea] transition-colors hover:bg-[#4c705c]/70"
-          >
-            <CheckCircle2 className="size-4" />
-            <span>Selesai &amp; Catat</span>
-          </button>
-        </div>
-
-        {selectedTask ? (
-          <label className="mt-4 inline-flex cursor-pointer items-center gap-2 text-xs text-[#bcd3c5] select-none">
-            <input
-              type="checkbox"
-              checked={markTaskDoneOnFinish}
-              onChange={(e) => setMarkTaskDoneOnFinish(e.target.checked)}
-              className="size-3.5 rounded accent-[#9fc3ad]"
-            />
-            <span>Tandai &ldquo;{selectedTask.title}&rdquo; selesai saat dicatat</span>
-          </label>
-        ) : null}
-      </div>
-
-      {/* Suara Ambient Web Audio */}
-      <div className="mx-auto w-full max-w-3xl rounded-2xl border border-white/12 bg-white/6 p-4 backdrop-blur-sm">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[#b8d4c2]">
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 inline-flex items-center gap-1.5 text-xs text-[#82998d]">
               {ambientSound === "none" ? (
-                <VolumeX className="size-4" />
+                <VolumeX aria-hidden="true" className="size-4" strokeWidth={1.5} />
               ) : (
-                <Volume2 className="size-4" />
+                <Volume2 aria-hidden="true" className="size-4 text-[#52c78e]" strokeWidth={1.5} />
               )}
-              <span>Suara Ambient:</span>
+              <span>Suara</span>
             </span>
 
             {AMBIENT_SOUNDS.map((sound) => (
@@ -475,10 +488,10 @@ export function DeepWorkTimer() {
                 key={sound.id}
                 type="button"
                 onClick={() => handleSelectAmbient(sound.id)}
-                className={`cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                className={`h-8 cursor-pointer rounded-lg px-3 text-xs font-medium transition-colors duration-150 ${
                   ambientSound === sound.id
-                    ? "bg-[#e7f1ea] text-[#172720]"
-                    : "bg-white/8 text-[#c8dcd0] hover:bg-white/18"
+                    ? "bg-[#ebf2ed] text-[#111c17]"
+                    : "text-[#9cb2a6] hover:bg-[#1f3028] hover:text-[#ebf2ed]"
                 }`}
               >
                 {sound.label}
@@ -486,12 +499,9 @@ export function DeepWorkTimer() {
             ))}
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <label
-              htmlFor="ambient-volume"
-              className="text-[11px] font-medium text-[#9cb6a7]"
-            >
-              Vol
+          <div className="flex items-center gap-2 border-l border-[rgba(235,242,237,0.1)] pl-4">
+            <label htmlFor="ambient-volume" className="text-xs text-[#82998d]">
+              Volume
             </label>
             <input
               id="ambient-volume"
@@ -501,7 +511,7 @@ export function DeepWorkTimer() {
               step={0.05}
               value={volume}
               onChange={(e) => handleVolumeChange(Number(e.target.value))}
-              className="w-24 accent-[#9fc3ad]"
+              className="w-20 accent-[#52c78e]"
             />
           </div>
         </div>
@@ -510,48 +520,44 @@ export function DeepWorkTimer() {
   );
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       {!isFullscreenSanctuary ? (
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-linen pb-5">
           <div>
-            <h1 className="font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-              Satu hal dalam satu waktu.
+            <h1 className="text-[28px] leading-[1.15] font-medium tracking-[-0.02em] text-ink">
+              Mode fokus mendalam
             </h1>
+            <p className="mt-1 text-sm text-ink-soft">
+              Kerjakan satu tugas dengan suara ambient dan jeda somatik
+            </p>
           </div>
 
-          <div className="flex flex-wrap gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                setSomaticReason("break");
-                setSomaticOpen(true);
-              }}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-sage/25 bg-sage-tint px-4 py-2.5 text-xs font-semibold text-sage-deep transition-colors hover:bg-[#dce8df]"
-            >
-              <Wind className="size-4" />
-              <span>Coba Panduan Napas &amp; Mata 60d</span>
-            </button>
-            <Link
-              href="/workspace"
-              className="inline-flex items-center rounded-xl border border-linen bg-surface px-4 py-2.5 text-xs font-semibold text-ink-soft hover:bg-oat hover:text-ink"
-            >
-              Kembali ke Perencana
-            </Link>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setSomaticReason("break");
+              setSomaticOpen(true);
+            }}
+            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-[10px] border border-linen-strong bg-surface px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-subtle"
+          >
+            <Wind aria-hidden="true" className="size-4 text-sage" strokeWidth={1.5} />
+            <span>Panduan napas 60d</span>
+          </button>
         </div>
       ) : null}
 
       {sessionNotice && !isFullscreenSanctuary ? (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sage/25 bg-sage-tint px-5 py-3.5 text-sm font-medium text-sage-deep"
+          aria-live="polite"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sage/20 bg-sage-tint px-4 py-3 text-sm text-sage-deep"
         >
           <span>{sessionNotice}</span>
           <Link
             href="/workspace/analytics"
-            className="text-xs font-bold underline underline-offset-4"
+            className="text-xs font-medium underline underline-offset-4"
           >
-            Lihat di Analitik →
+            Lihat di analitik
           </Link>
         </div>
       ) : null}

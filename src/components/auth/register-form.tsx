@@ -171,9 +171,9 @@ export function RegisterForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="mt-1 inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-2xl bg-sage px-4 py-2.5 text-sm font-semibold text-white shadow-[0_6px_18px_-6px_rgba(76,112,92,0.5)] transition-colors hover:bg-sage-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-1 inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-[10px] bg-sage px-4 text-sm font-medium text-[#fdfbf7] transition-colors duration-150 hover:bg-sage-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {isPending ? "Membuat akun…" : "Buat Akun Gratis"}
+        {isPending ? "Membuat akun…" : "Buat akun gratis"}
       </button>
     </form>
   );

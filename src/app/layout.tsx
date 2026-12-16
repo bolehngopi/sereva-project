@@ -1,18 +1,26 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import { MotionProvider } from "@/components/motion/motion-config";
 import "./globals.css";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
+const instrumentSans = Instrument_Sans({
+  variable: "--font-instrument",
   subsets: ["latin"],
-  weight: "variable",
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains",
+  subsets: ["latin"],
+  weight: ["400", "500"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Sereva | Ruang Kerja Fokus & Kesejahteraan Digital",
+  title: "Sereva — Ruang kerja fokus berbasis energi",
   description:
-    "Kelola energi mental, tuntaskan tugas penting, redakan stres layar lewat refleksi CBT, dan cegah burnout dalam satu ruang kerja web yang tenang.",
+    "Atur prioritas tugas sesuai energi mental, jaga ritme dengan jeda somatik, urai kewalahan lewat CBT, dan pantau risiko burnout di browser.",
 };
 
 export default function RootLayout({
@@ -23,13 +31,13 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${plusJakartaSans.variable} h-full antialiased`}
+      className={`${instrumentSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col bg-canvas text-ink selection:bg-sage-tint selection:text-ink"
+        className="min-h-dvh flex flex-col bg-canvas text-ink selection:bg-sage-tint selection:text-ink"
       >
-        {children}
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );
