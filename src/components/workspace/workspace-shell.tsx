@@ -127,7 +127,7 @@ export function WorkspaceShell({
                     key={item.href}
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage ${
+                    className={`relative flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage ${
                       active
                         ? "font-medium text-ink"
                         : "font-normal text-ink-soft hover:bg-oat/65 hover:text-ink"
@@ -174,7 +174,7 @@ export function WorkspaceShell({
             <Link
               href="/workspace/settings"
               title="Pengaturan profil"
-              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 transition-colors duration-150 hover:bg-oat/65"
+              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 transition-colors duration-150 hover:bg-oat/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
             >
               <span
                 aria-hidden="true"
@@ -195,7 +195,7 @@ export function WorkspaceShell({
                 href="/workspace/settings"
                 aria-label="Pengaturan profil"
                 title="Pengaturan"
-                className="inline-flex size-8 items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-oat hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
+                className="inline-flex size-10 items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-oat hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
               >
                 <Settings aria-hidden="true" className="size-4" strokeWidth={1.5} />
               </Link>
@@ -205,7 +205,7 @@ export function WorkspaceShell({
                 disabled={signingOut}
                 aria-label="Keluar dari akun"
                 title="Keluar"
-                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-oat hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:opacity-50"
+                className="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-oat hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:opacity-50"
               >
                 <LogOut aria-hidden="true" className="size-4" strokeWidth={1.5} />
               </button>
@@ -217,14 +217,17 @@ export function WorkspaceShell({
       {/* Mobile Compact Liquid Glass Top Bar */}
       <header className="liquid-glass sticky top-0 z-30 border-x-0 border-t-0 lg:hidden">
         <div className="flex h-14 items-center justify-between gap-3 px-4">
-          <Link href="/workspace" className="rounded-lg">
+          <Link
+            href="/workspace"
+            className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
+          >
             <SerevaLogo />
           </Link>
 
           <div className="flex items-center gap-2">
             <Link
               href="/workspace/focus?mode=overwhelmed"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-terracotta/25 bg-terracotta-tint px-3 text-xs font-medium text-terracotta"
+              className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-terracotta/25 bg-terracotta-tint px-3 text-xs font-medium text-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta"
             >
               <HeartPulse aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.5} />
               <span>Kewalahan</span>
@@ -234,7 +237,7 @@ export function WorkspaceShell({
               onClick={handleSignOut}
               disabled={signingOut}
               aria-label="Keluar dari akun"
-              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg border border-linen bg-surface text-ink-soft"
+              className="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg border border-linen bg-surface text-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:opacity-50"
             >
               <LogOut aria-hidden="true" className="size-4" strokeWidth={1.5} />
             </button>
@@ -277,7 +280,7 @@ export function WorkspaceShell({
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`relative flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-[16px] px-2 text-[11px] font-medium transition-colors duration-150 ${
+              className={`relative flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-[16px] px-2 text-[11px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage ${
                 active ? "text-sage" : "text-ink-soft"
               }`}
             >

@@ -192,6 +192,7 @@ export function EditProfileForm({
           <div className="flex items-center gap-4">
             <div className="relative">
               <div
+                role="img"
                 aria-label={`Avatar ${name || "pengguna"}`}
                 className="inline-flex size-16 items-center justify-center rounded-2xl bg-sage-tint text-xl font-semibold text-sage-deep"
               >

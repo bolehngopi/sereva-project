@@ -317,6 +317,15 @@ export function CalendarWorkspace() {
     month: "long",
     year: "numeric",
   }).format(month);
+  const dateLabelFormatter = useMemo(
+    () =>
+      new Intl.DateTimeFormat("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }),
+    [],
+  );
   const selectedLabel = new Intl.DateTimeFormat("id-ID", {
     weekday: "long",
     day: "numeric",
@@ -402,7 +411,8 @@ export function CalendarWorkspace() {
                   key={key}
                   type="button"
                   onClick={() => setSelectedDate(key)}
-                  aria-label={`${date.getDate()} ${monthLabel}${dayTasks.length ? `, ${dayTasks.length} tugas` : ""}`}
+                  aria-label={`${dateLabelFormatter.format(date)}${dayTasks.length ? `, ${dayTasks.length} tugas` : ""}`}
+                  aria-current={key === todayKey ? "date" : undefined}
                   aria-pressed={selectedDate === key}
                   className={`relative min-w-0 min-h-0 overflow-hidden border-b border-r border-linen px-1 py-1.5 text-left transition-all hover:z-10 hover:shadow-[inset_0_0_0_1px_rgba(76,112,92,0.12)] focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sage sm:px-2 sm:py-2 ${
                     selectedDate === key

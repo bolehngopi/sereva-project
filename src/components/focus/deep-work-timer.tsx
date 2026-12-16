@@ -380,7 +380,12 @@ export function DeepWorkTimer() {
           </svg>
 
           <div className="absolute inset-0 flex flex-col items-center justify-center px-4">
-            <span className="font-mono text-5xl font-normal tracking-tight text-[#ebf2ed] tabular-nums sm:text-[52px]">
+            <span
+              role="timer"
+              aria-label={`Waktu tersisa ${formatClock(secondsLeft)}`}
+              aria-live="off"
+              className="font-mono text-5xl font-normal tracking-tight text-[#ebf2ed] tabular-nums sm:text-[52px]"
+            >
               {formatClock(secondsLeft)}
             </span>
             <span className="mt-2 text-xs text-[#9cb2a6]">
@@ -424,7 +429,7 @@ export function DeepWorkTimer() {
             onClick={handleResetTimer}
             aria-label="Ulangi timer"
             title="Ulangi timer"
-            className="col-start-1 row-start-2 inline-flex size-12 cursor-pointer items-center justify-center rounded-[10px] border border-[rgba(235,242,237,0.12)] bg-[#1f3028] text-[#ebf2ed] transition-colors duration-150 hover:bg-[#283e34] sm:order-2 sm:size-11"
+            className="col-start-1 row-start-2 inline-flex size-12 cursor-pointer items-center justify-center rounded-[10px] border border-[rgba(235,242,237,0.12)] bg-[#1f3028] text-[#ebf2ed] transition-colors duration-150 hover:bg-[#283e34] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ebf2ed] sm:order-2 sm:size-11"
           >
             <RotateCcw aria-hidden="true" className="size-4" strokeWidth={1.5} />
           </button>
@@ -432,7 +437,7 @@ export function DeepWorkTimer() {
           <button
             type="button"
             onClick={handleFinishEarly}
-            className="col-start-2 row-start-2 inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-[rgba(235,242,237,0.12)] bg-[#1f3028] px-2 text-xs font-medium text-[#ebf2ed] transition-colors duration-150 hover:bg-[#283e34] sm:order-3 sm:h-11 sm:px-4 sm:text-sm"
+            className="col-start-2 row-start-2 inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-[rgba(235,242,237,0.12)] bg-[#1f3028] px-2 text-xs font-medium text-[#ebf2ed] transition-colors duration-150 hover:bg-[#283e34] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ebf2ed] sm:order-3 sm:h-11 sm:px-4 sm:text-sm"
           >
             <CheckCircle2
               aria-hidden="true"
@@ -460,14 +465,15 @@ export function DeepWorkTimer() {
 
       {/* Bottom Dock */}
       <div className="flex flex-col justify-between gap-3 border-t border-[rgba(235,242,237,0.08)] bg-[#17241e] px-4 py-3 sm:px-6 sm:py-3.5 lg:flex-row lg:items-center">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div role="group" aria-label="Pilih durasi fokus" className="flex flex-wrap items-center gap-1.5">
           <span className="mr-2 text-xs text-[#82998d]">Durasi</span>
           {DURATION_PRESETS.map((preset) => (
             <button
               key={preset.minutes}
               type="button"
               onClick={() => handleSelectDuration(preset.minutes)}
-              className={`h-8 cursor-pointer rounded-lg border px-3 font-mono text-xs tabular-nums transition-colors duration-150 ${
+              aria-pressed={plannedMinutes === preset.minutes}
+              className={`h-10 cursor-pointer rounded-lg border px-3 font-mono text-xs tabular-nums transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ebf2ed] sm:h-8 ${
                 plannedMinutes === preset.minutes
                   ? "border-[rgba(235,242,237,0.22)] bg-[#24382f] font-medium text-[#ebf2ed]"
                   : "border-transparent text-[#9cb2a6] hover:bg-[#1f3028] hover:text-[#ebf2ed]"
@@ -479,7 +485,7 @@ export function DeepWorkTimer() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+          <div role="group" aria-label="Pilih suara ambient" className="flex min-w-0 flex-wrap items-center gap-1.5">
             <span className="mr-1 inline-flex shrink-0 items-center gap-1.5 text-xs text-[#82998d]">
               {ambientSound === "none" ? (
                 <VolumeX aria-hidden="true" className="size-4" strokeWidth={1.5} />
@@ -494,7 +500,8 @@ export function DeepWorkTimer() {
                 key={sound.id}
                 type="button"
                 onClick={() => handleSelectAmbient(sound.id)}
-                className={`h-8 cursor-pointer rounded-lg px-3 text-xs font-medium transition-colors duration-150 ${
+                aria-pressed={ambientSound === sound.id}
+                className={`h-10 cursor-pointer rounded-lg px-3 text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ebf2ed] sm:h-8 ${
                   ambientSound === sound.id
                     ? "bg-[#ebf2ed] text-[#111c17]"
                     : "text-[#9cb2a6] hover:bg-[#1f3028] hover:text-[#ebf2ed]"
@@ -537,18 +544,6 @@ export function DeepWorkTimer() {
               Kerjakan satu tugas dengan suara ambient dan jeda somatik
             </p>
           </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              setSomaticReason("break");
-              setSomaticOpen(true);
-            }}
-            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-[10px] border border-linen-strong bg-surface px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-subtle"
-          >
-            <Wind aria-hidden="true" className="size-4 text-sage" strokeWidth={1.5} />
-            <span>Panduan napas 60d</span>
-          </button>
         </div>
       ) : null}
 

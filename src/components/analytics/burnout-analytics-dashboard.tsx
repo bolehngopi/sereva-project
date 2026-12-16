@@ -262,7 +262,7 @@ export function BurnoutAnalyticsDashboard() {
 
             {/* Apple Spring Segmented Control */}
             <div
-              role="tablist"
+              role="group"
               aria-label="Pilih grafik utama"
               className="inline-flex rounded-[11px] bg-subtle p-1"
             >
@@ -277,10 +277,9 @@ export function BurnoutAnalyticsDashboard() {
                   <button
                     key={tab.id}
                     type="button"
-                    role="tab"
-                    aria-selected={active}
+                    aria-pressed={active}
                     onClick={() => setChartView(tab.id)}
-                    className={`relative h-8 cursor-pointer rounded-lg px-3 text-xs font-medium transition-colors duration-150 ${
+                    className={`relative h-10 cursor-pointer rounded-lg px-3 text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage sm:h-8 ${
                       active ? "text-ink" : "text-ink-muted hover:text-ink"
                     }`}
                   >
@@ -298,7 +297,15 @@ export function BurnoutAnalyticsDashboard() {
             </div>
           </div>
 
-          <div className="h-80 min-h-[320px] w-full">
+          <div
+            role="img"
+            aria-label={
+              chartView === "focus_break"
+                ? "Grafik menit fokus dan istirahat harian selama tujuh hari"
+                : "Grafik rata-rata energi mental harian selama tujuh hari"
+            }
+            className="h-80 min-h-[320px] w-full"
+          >
             <AnimatePresence mode="wait">
               <motion.div
                 key={chartView}
@@ -458,7 +465,7 @@ export function BurnoutAnalyticsDashboard() {
             </AnimatePresence>
           </div>
 
-          <div className="mt-4 flex items-center gap-5 border-t border-linen pt-3 text-xs text-ink-muted">
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-linen pt-3 text-xs text-ink-muted">
             {chartView === "focus_break" ? (
               <>
                 <span className="inline-flex items-center gap-2">

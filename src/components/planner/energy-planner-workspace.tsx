@@ -248,6 +248,8 @@ export function EnergyPlannerWorkspace() {
 
   async function handleToggleComplete(task: PlannerTaskItem) {
     const nextStatus = task.status === "COMPLETED" ? "TODO" : "COMPLETED";
+    setError(null);
+    setFeedback(null);
     setTasks((prev) =>
       prev.map((item) =>
         item.id === task.id ? { ...item, status: nextStatus } : item,
@@ -260,17 +262,30 @@ export function EnergyPlannerWorkspace() {
         body: JSON.stringify({ status: nextStatus }),
       });
       if (!res.ok) throw new Error("Gagal mengubah status tugas");
-    } catch {
+      setFeedback(
+        nextStatus === "COMPLETED"
+          ? "Tugas ditandai selesai"
+          : "Tugas dikembalikan ke antrean",
+      );
+    } catch (err) {
       void loadPlannerData();
+      setError(
+        err instanceof Error ? err.message : "Gagal mengubah status tugas",
+      );
     }
   }
 
   async function handleDeleteTask(taskId: string) {
+    setError(null);
+    setFeedback(null);
     setTasks((prev) => prev.filter((item) => item.id !== taskId));
     try {
-      await fetch(`/api/tasks/${taskId}`, { method: "DELETE" });
-    } catch {
+      const res = await fetch(`/api/tasks/${taskId}`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Gagal menghapus tugas");
+      setFeedback("Tugas dihapus dari antrean");
+    } catch (err) {
       void loadPlannerData();
+      setError(err instanceof Error ? err.message : "Gagal menghapus tugas");
     }
   }
 
@@ -297,7 +312,7 @@ export function EnergyPlannerWorkspace() {
 
   if (loading) {
     return (
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-5 sm:gap-6">
         <div className="h-14 w-64 rounded-xl bg-subtle" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[0, 1, 2, 3].map((k) => (
@@ -328,13 +343,13 @@ export function EnergyPlannerWorkspace() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
           {tasks.length === 0 ? (
             <button
               type="button"
               onClick={handleSeedSample}
               disabled={seeding}
-              className="inline-flex h-10 cursor-pointer items-center rounded-[10px] border border-linen-strong bg-surface px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-subtle disabled:opacity-60"
+              className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-[10px] border border-linen-strong bg-surface px-3 text-center text-xs font-medium text-ink transition-colors duration-150 hover:bg-subtle disabled:opacity-60 sm:h-10 sm:flex-none sm:px-4 sm:text-sm"
             >
               {seeding ? "Memuat sampel…" : "Muat data 7 hari"}
             </button>
@@ -343,7 +358,7 @@ export function EnergyPlannerWorkspace() {
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-[10px] bg-sage px-4 text-sm font-medium text-white transition-[background-color,transform] duration-150 active:scale-[0.98] hover:bg-sage-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
+            className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-sage px-3 text-sm font-medium text-white transition-[background-color,transform] duration-150 active:scale-[0.98] hover:bg-sage-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage sm:h-10 sm:flex-none sm:px-4"
           >
             <Plus aria-hidden="true" className="size-4" strokeWidth={1.5} />
             <span>Tambah tugas</span>
@@ -381,8 +396,8 @@ export function EnergyPlannerWorkspace() {
       ) : null}
 
       {/* Energy Check-In Panel with Apple Spring Segmented Selector */}
-      <section className="calm-card rounded-2xl p-6">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      <section className="calm-card rounded-2xl p-4 sm:p-6">
+        <div className="flex flex-col gap-5 sm:gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
             <div className="flex items-center gap-2.5">
               <EnergyRhythmBars level={plan.profile.level} />
@@ -419,10 +434,36 @@ export function EnergyPlannerWorkspace() {
                 return (
                   <button
                     key={item.level}
+                    id={`planner-energy-${item.level}`}
                     type="button"
                     role="radio"
                     aria-checked={isSelected}
+                    tabIndex={isSelected ? 0 : -1}
                     onClick={() => handleSelectEnergy(item.level)}
+                    onKeyDown={(event) => {
+                      if (
+                        !["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"].includes(
+                          event.key,
+                        )
+                      ) {
+                        return;
+                      }
+                      event.preventDefault();
+                      const direction =
+                        event.key === "ArrowLeft" || event.key === "ArrowUp"
+                          ? -1
+                          : 1;
+                      const nextLevel =
+                        ((item.level - 1 + direction + ENERGY_LEVELS.length) %
+                          ENERGY_LEVELS.length) +
+                        1;
+                      void handleSelectEnergy(nextLevel);
+                      window.requestAnimationFrame(() => {
+                        document
+                          .getElementById(`planner-energy-${nextLevel}`)
+                          ?.focus();
+                      });
+                    }}
                     className={`relative flex min-h-11 cursor-pointer flex-col items-center justify-center rounded-lg px-2 py-2 text-center transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage ${
                       isSelected ? "text-white" : "text-ink-soft hover:text-ink"
                     }`}
@@ -445,7 +486,11 @@ export function EnergyPlannerWorkspace() {
               })}
             </div>
 
+            <label htmlFor="energy-note" className="sr-only">
+              Catatan energi (opsional)
+            </label>
             <input
+              id="energy-note"
               type="text"
               value={energyNote}
               onChange={(e) => setEnergyNote(e.target.value)}
@@ -459,9 +504,9 @@ export function EnergyPlannerWorkspace() {
       {/* 4 Pure-Number Stat Cards */}
       <section
         aria-label="Ringkasan jadwal adaptif"
-        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
       >
-        <div className="calm-card rounded-xl p-5">
+        <div className="calm-card rounded-xl p-4 sm:p-5">
           <p className="text-xs text-ink-muted">Ritme jeda wajib</p>
           <p className="mt-2 font-mono text-[28px] leading-none font-medium text-ink tabular-nums">
             {plan.profile.breakIntervalMinutes} mnt
@@ -471,7 +516,7 @@ export function EnergyPlannerWorkspace() {
           </p>
         </div>
 
-        <div className="calm-card rounded-xl p-5">
+        <div className="calm-card rounded-xl p-4 sm:p-5">
           <p className="text-xs text-ink-muted">Rencana fokus</p>
           <p className="mt-2 font-mono text-[28px] leading-none font-medium text-ink tabular-nums">
             {plan.totalPlannedFocusMinutes} mnt
@@ -481,7 +526,7 @@ export function EnergyPlannerWorkspace() {
           </p>
         </div>
 
-        <div className="calm-card rounded-xl p-5">
+        <div className="calm-card rounded-xl p-4 sm:p-5">
           <p className="text-xs text-ink-muted">Jeda pemulihan</p>
           <p className="mt-2 font-mono text-[28px] leading-none font-medium text-sage tabular-nums">
             {plan.totalPlannedBreakMinutes} mnt
@@ -493,7 +538,7 @@ export function EnergyPlannerWorkspace() {
 
         <a
           href="#pelindung-burnout"
-          className="calm-card block rounded-xl p-5 transition-colors duration-150 hover:bg-subtle/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
+          className="calm-card block rounded-xl p-4 transition-colors duration-150 hover:bg-subtle/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage sm:p-5"
         >
           <p className="text-xs text-ink-muted">Tugas berat diparkir</p>
           <p className="mt-2 font-mono text-[28px] leading-none font-medium text-terracotta tabular-nums">
@@ -508,9 +553,9 @@ export function EnergyPlannerWorkspace() {
       </section>
 
       {/* Main Split: Gliding Adaptive Queue (8 cols) + Bounded Right Rail (4 cols) */}
-      <div className="grid items-start gap-6 lg:grid-cols-12">
-        <section className="calm-card overflow-hidden rounded-2xl lg:col-span-8">
-          <div className="flex items-center justify-between gap-4 border-b border-linen px-6 py-4">
+      <div className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <section className="calm-card min-w-0 overflow-hidden rounded-2xl lg:col-span-8">
+          <div className="flex items-center justify-between gap-3 border-b border-linen px-4 py-4 sm:gap-4 sm:px-6">
             <div>
               <h2 className="text-base font-medium text-ink">
                 Antrean fokus adaptif
@@ -553,7 +598,7 @@ export function EnergyPlannerWorkspace() {
                       key={block.id}
                       layout
                       transition={APPLE_SPRING}
-                      className="flex flex-col justify-between gap-3 bg-sage-tint/60 px-6 py-4 sm:flex-row sm:items-center"
+                      className="flex flex-col justify-between gap-3 bg-sage-tint/60 px-4 py-4 sm:flex-row sm:items-center sm:px-6"
                     >
                       <div className="flex items-center gap-3">
                         <BreakIcon
@@ -592,7 +637,7 @@ export function EnergyPlannerWorkspace() {
                     layout
                     transition={APPLE_SPRING}
                     title={block.rationale}
-                    className={`flex flex-col justify-between gap-4 px-6 py-4 transition-colors duration-150 sm:flex-row sm:items-center ${
+                    className={`flex flex-col justify-between gap-4 px-4 py-4 transition-colors duration-150 sm:flex-row sm:items-center sm:px-6 ${
                       isTopPriority
                         ? "bg-canvas/70 hover:bg-subtle/60"
                         : "hover:bg-canvas/55"
@@ -603,9 +648,9 @@ export function EnergyPlannerWorkspace() {
                         type="button"
                         onClick={() => handleToggleComplete(task)}
                         aria-label={`Tandai ${task.title} selesai`}
-                        className="mt-0.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[6px] border border-linen-strong bg-surface text-transparent transition-colors duration-150 hover:border-sage hover:text-sage focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
+                        className="mt-0.5 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-linen-strong bg-surface text-transparent transition-colors duration-150 hover:border-sage hover:bg-sage-tint hover:text-sage focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
                       >
-                        <Check aria-hidden="true" className="size-3.5" strokeWidth={2} />
+                        <Check aria-hidden="true" className="size-4" strokeWidth={2} />
                       </button>
 
                       <div className="min-w-0">
@@ -674,12 +719,12 @@ export function EnergyPlannerWorkspace() {
         </section>
 
         {/* Right Rail: Bounded Parked Tasks + Bounded Completed Today */}
-        <aside className="flex flex-col gap-5 lg:sticky lg:top-8 lg:col-span-4">
+        <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-8 lg:col-span-4">
           <section
             id="pelindung-burnout"
-            className="calm-card overflow-hidden rounded-2xl"
+            className="calm-card min-w-0 overflow-hidden rounded-2xl"
           >
-            <div className="flex items-start gap-3 border-b border-linen px-5 py-4">
+            <div className="flex min-w-0 items-start gap-3 border-b border-linen px-4 py-4 sm:px-5">
               {plan.deferredHighLoad.length > 0 ? (
                 <ShieldAlert
                   aria-hidden="true"
@@ -693,11 +738,11 @@ export function EnergyPlannerWorkspace() {
                   strokeWidth={1.5}
                 />
               )}
-              <div>
+              <div className="min-w-0 flex-1">
                 <h2 className="text-sm font-medium text-ink">
                   Tugas berat diparkir ({plan.deferredHighLoad.length})
                 </h2>
-                <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
+                <p className="mt-0.5 break-words text-xs leading-relaxed text-ink-muted">
                   {plan.deferredHighLoad.length > 0
                     ? `Ditepikan saat energi ${plan.profile.level}/5 agar fokus tidak terkuras`
                     : "Tidak ada tugas berat yang diparkir saat ini"}
@@ -708,8 +753,8 @@ export function EnergyPlannerWorkspace() {
             {plan.deferredHighLoad.length > 0 ? (
               <div className="serene-scroll max-h-[260px] divide-y divide-linen overflow-y-auto overscroll-contain">
                 {plan.deferredHighLoad.map((task) => (
-                  <div key={task.id} className="px-5 py-4">
-                    <p className="text-sm font-medium leading-snug text-ink">
+                  <div key={task.id} className="px-4 py-4 sm:px-5">
+                    <p className="break-words text-sm font-medium leading-snug text-ink">
                       {task.title}
                     </p>
                     <div className="mt-3 flex items-center justify-between gap-2">

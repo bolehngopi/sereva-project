@@ -173,14 +173,6 @@ export function CbtReframeWorkspace() {
             Urai pikiran berat menjadi sudut pandang seimbang dan satu langkah 10 menit
           </p>
         </div>
-
-        <Link
-          href="/workspace/focus?mode=overwhelmed"
-          className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-linen-strong bg-surface px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-subtle"
-        >
-          <Wind aria-hidden="true" className="size-4 text-sage" strokeWidth={1.5} />
-          <span>Tarik napas 60d dulu</span>
-        </Link>
       </div>
 
       {notice ? (
@@ -229,11 +221,12 @@ export function CbtReframeWorkspace() {
                       key={item.value}
                       type="button"
                       onClick={() => setTriggerCategory(item.value)}
+                      aria-pressed={selected}
                       className={`flex cursor-pointer flex-col items-start rounded-xl border p-3.5 text-left transition-colors duration-150 ${
                         selected
                           ? "border-sage bg-sage-tint/80"
                           : "border-linen bg-canvas hover:border-linen-strong hover:bg-subtle/70"
-                      }`}
+                      } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage`}
                     >
                       <span
                         className={`text-sm font-medium ${
