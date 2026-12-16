@@ -331,61 +331,61 @@ export function CalendarWorkspace() {
 
   if (loading) {
     return (
-      <div className="grid min-w-0 min-h-[calc(100dvh-8rem)] gap-4 lg:h-full lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="calm-card min-h-130 animate-pulse lg:min-h-0" />
-        <div className="calm-card min-h-80 animate-pulse lg:min-h-0" />
+      <div className="grid min-w-0 min-h-[calc(100dvh-4rem)] lg:h-dvh lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_21.25rem]">
+        <div className="animate-pulse border-r border-linen bg-surface" />
+        <div className="animate-pulse bg-surface" />
       </div>
     );
   }
 
   return (
-    <div className="flex min-w-0 min-h-[calc(100dvh-8rem)] flex-col gap-4 lg:h-full lg:min-h-0">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-linen pb-5">
+    <div className="flex min-w-0 min-h-[calc(100dvh-4rem)] flex-col bg-surface lg:h-dvh lg:min-h-0 lg:overflow-hidden">
+      <header className="flex shrink-0 items-center px-4 py-3 sm:px-6 lg:h-[88px] lg:px-7 lg:py-0">
         <div>
-          <h1 className="text-[28px] leading-[1.15] font-medium tracking-[-0.02em] text-ink capitalize">
+          <h1 className="text-xl leading-[1.15] font-medium tracking-[-0.02em] text-ink capitalize sm:text-[26px]">
             {todayLabel}
           </h1>
-          <p className="mt-1 text-sm text-ink-soft">
+          <p className="mt-1 max-w-[32rem] text-xs leading-relaxed text-ink-soft sm:text-sm">
             Jadwalkan tugas per tanggal atau tarik dari antrean tanpa tanggal
           </p>
         </div>
       </header>
 
       {error ? (
-        <div role="alert" className="rounded-2xl border border-terracotta/25 bg-terracotta-tint px-5 py-3.5 text-sm font-medium text-terracotta">
+        <div role="alert" className="mx-5 mb-3 rounded-xl border border-terracotta/25 bg-terracotta-tint px-4 py-3 text-sm font-medium text-terracotta lg:mx-7">
           {error}
         </div>
       ) : null}
 
-      <div className="grid min-w-0 min-h-0 flex-1 items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <section className="calm-card flex min-w-0 min-h-140 flex-col rounded-2xl p-4 sm:p-6 md:min-h-0">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-4 sm:px-2">
+      <div className="grid min-w-0 min-h-0 flex-1 items-stretch border-t border-linen lg:grid-cols-[minmax(0,1fr)_21.25rem]">
+        <section className="flex min-w-0 flex-col bg-surface px-3 py-3 sm:px-5 sm:py-5 lg:min-h-0 lg:p-6 lg:pr-7">
+          <div className="flex shrink-0 items-center justify-between gap-2 pb-3">
             <h2 className="min-w-0 text-lg font-medium capitalize text-ink sm:text-xl">
               {monthLabel}
             </h2>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => {
                   setMonth(new Date(today.getFullYear(), today.getMonth(), 1));
                   setSelectedDate(todayKey);
                 }}
-                className="h-9 cursor-pointer rounded-lg border border-linen bg-canvas px-3 text-xs font-medium text-ink-soft transition-colors duration-150 hover:bg-subtle hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
+                className="h-8 cursor-pointer rounded-lg border border-linen bg-canvas px-2.5 text-[11px] font-medium text-ink-soft transition-colors duration-150 hover:bg-subtle hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage sm:h-9 sm:px-3 sm:text-xs"
               >
                 Hari ini
               </button>
-              <button type="button" onClick={() => moveMonth(-1)} aria-label="Bulan sebelumnya" title="Bulan sebelumnya (panah kiri)" className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg border border-linen bg-surface text-ink-soft transition-colors duration-150 hover:bg-subtle hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
+              <button type="button" onClick={() => moveMonth(-1)} aria-label="Bulan sebelumnya" title="Bulan sebelumnya (panah kiri)" className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-linen bg-surface text-ink-soft transition-colors duration-150 hover:bg-subtle hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage sm:size-9">
                 <ChevronLeft className="size-4" strokeWidth={1.5} />
               </button>
-              <button type="button" onClick={() => moveMonth(1)} aria-label="Bulan berikutnya" title="Bulan berikutnya (panah kanan)" className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg border border-linen bg-surface text-ink-soft transition-colors duration-150 hover:bg-subtle hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage">
+              <button type="button" onClick={() => moveMonth(1)} aria-label="Bulan berikutnya" title="Bulan berikutnya (panah kanan)" className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-linen bg-surface text-ink-soft transition-colors duration-150 hover:bg-subtle hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage sm:size-9">
                 <ChevronRight className="size-4" strokeWidth={1.5} />
               </button>
             </div>
           </div>
 
-          <div className="grid min-w-0 flex-1 grid-cols-7 grid-rows-[auto_repeat(6,minmax(5rem,1fr))] lg:min-h-0 lg:grid-rows-[auto_repeat(6,minmax(0,1fr))]">
+          <div className="grid min-w-0 overflow-hidden rounded-xl border border-linen grid-cols-7 grid-rows-[auto_repeat(6,minmax(3.25rem,1fr))] lg:min-h-0 lg:flex-1 lg:grid-rows-[auto_repeat(6,minmax(0,1fr))]">
             {DAY_NAMES.map((day) => (
-              <div key={day} className="pb-2 text-center text-xs font-medium text-ink-muted">
+              <div key={day} className="flex h-9 items-center justify-center border-b border-linen bg-canvas/45 text-xs font-medium text-ink-muted">
                 {day}
               </div>
             ))}
@@ -404,7 +404,7 @@ export function CalendarWorkspace() {
                   onClick={() => setSelectedDate(key)}
                   aria-label={`${date.getDate()} ${monthLabel}${dayTasks.length ? `, ${dayTasks.length} tugas` : ""}`}
                   aria-pressed={selectedDate === key}
-                  className={`relative min-w-0 min-h-0 overflow-hidden border-t border-linen px-1 py-1.5 text-left transition-all hover:z-10 hover:shadow-[inset_0_0_0_1px_rgba(76,112,92,0.12)] focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sage sm:px-2 sm:py-2 ${
+                  className={`relative min-w-0 min-h-0 overflow-hidden border-b border-r border-linen px-1 py-1.5 text-left transition-all hover:z-10 hover:shadow-[inset_0_0_0_1px_rgba(76,112,92,0.12)] focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sage sm:px-2 sm:py-2 ${
                     selectedDate === key
                       ? "z-[1] bg-sage-tint/90 shadow-[inset_0_0_0_2px_rgba(76,112,92,0.22)]"
                       : "hover:bg-canvas/75"
@@ -454,7 +454,7 @@ export function CalendarWorkspace() {
           </div>
         </section>
 
-        <aside className="calm-card serene-scroll min-w-0 rounded-2xl p-5 sm:p-6 lg:min-h-0 lg:overflow-y-auto">
+        <aside className="serene-scroll min-w-0 border-t border-linen bg-surface p-5 sm:p-6 lg:min-h-0 lg:border-t-0 lg:border-l lg:overflow-y-auto">
           <div className="flex items-center gap-2.5">
             <CalendarDays className="size-4 text-sage" strokeWidth={1.5} />
             <div>

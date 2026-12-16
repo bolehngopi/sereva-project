@@ -77,6 +77,7 @@ export function WorkspaceShell({
   const pathname = usePathname();
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
+  const isCalendarRoute = pathname.startsWith("/workspace/calendar");
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -244,13 +245,18 @@ export function WorkspaceShell({
       {/* Main Content — smooth route transition + safe bottom padding for mobile floating tab bar */}
       <main
         id="main-content"
-        className="mx-auto w-full max-w-[1440px] flex-1 px-5 pt-6 pb-24 sm:px-8 sm:pt-8 lg:pb-8"
+        className={`w-full flex-1 ${
+          isCalendarRoute
+            ? "overflow-x-hidden px-0 pt-0 pb-24 lg:h-dvh lg:overflow-hidden lg:p-0"
+            : "mx-auto max-w-[1440px] px-5 pt-6 pb-24 sm:px-8 sm:pt-8 lg:pb-8"
+        }`}
       >
         <motion.div
           key={pathname}
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22, ease: APPLE_EASE }}
+          className={isCalendarRoute ? "h-full" : undefined}
         >
           {children}
         </motion.div>
