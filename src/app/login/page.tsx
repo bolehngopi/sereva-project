@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
   description: "Masuk ke ruang kerja tenang Sereva.",
 };
 
-export default async function LoginPage() {
+async function LoginPageContent() {
   const session = await getServerSession();
   if (session?.user) {
     redirect("/workspace");
@@ -25,5 +26,27 @@ export default async function LoginPage() {
     >
       <LoginForm />
     </AuthShell>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <AuthShell
+          title="Selamat datang kembali"
+          description="Masuk untuk melanjutkan ritme fokus dan catatan energimu."
+          footerPrompt="Belum punya akun?"
+          footerLinkLabel="Buat akun gratis"
+          footerLinkHref="/register"
+        >
+          <p role="status" className="text-sm text-ink-soft">
+            Memeriksa sesi…
+          </p>
+        </AuthShell>
+      }
+    >
+      <LoginPageContent />
+    </Suspense>
   );
 }
