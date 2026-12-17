@@ -155,23 +155,21 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={isPending}
-          className="mt-1 inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-2xl bg-sage px-4 py-2.5 text-sm font-semibold text-white shadow-[0_6px_18px_-6px_rgba(76,112,92,0.5)] transition-colors hover:bg-sage-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-1 inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-[10px] bg-sage px-4 text-sm font-medium text-[#fdfbf7] transition-colors duration-150 hover:bg-sage-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isPending ? "Sedang masuk…" : "Masuk ke Ruang Kerja"}
+          {isPending ? "Sedang masuk…" : "Masuk ke ruang kerja"}
         </button>
       </form>
 
       <div className="relative flex items-center py-1">
         <div className="flex-1 border-t border-linen" />
-        <span className="px-3 text-[11px] font-medium tracking-wider text-ink-muted uppercase">
-          Atau coba langsung
-        </span>
+        <span className="px-3 text-xs text-ink-muted">Atau coba langsung</span>
         <div className="flex-1 border-t border-linen" />
       </div>
 
       <DemoLaunchButton
         variant="secondary"
-        label="Masuk Akun Demo (Data 7 Hari Siap Pakai)"
+        label="Masuk akun demo (data 7 hari)"
         className="w-full"
       />
     </div>

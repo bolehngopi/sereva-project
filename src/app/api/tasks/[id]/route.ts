@@ -6,6 +6,7 @@ import { requireApiSession } from "@/lib/session";
 const updateTaskSchema = z.object({
   title: z.string().trim().min(2).max(160).optional(),
   notes: z.string().trim().max(500).nullable().optional(),
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
   cognitiveLoad: z.enum(["LOW", "MEDIUM", "HIGH"]).optional(),
   estimatedMinutes: z.number().int().min(5).max(180).optional(),
   status: z.enum(["TODO", "IN_PROGRESS", "COMPLETED"]).optional(),
@@ -43,6 +44,13 @@ export async function PATCH(
     data: {
       ...(parsed.data.title !== undefined ? { title: parsed.data.title } : {}),
       ...(parsed.data.notes !== undefined ? { notes: parsed.data.notes } : {}),
+      ...(parsed.data.dueDate !== undefined
+        ? {
+            dueDate: parsed.data.dueDate
+              ? new Date(`${parsed.data.dueDate}T00:00:00.000Z`)
+              : null,
+          }
+        : {}),
       ...(parsed.data.cognitiveLoad !== undefined
         ? { cognitiveLoad: parsed.data.cognitiveLoad }
         : {}),

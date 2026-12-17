@@ -20,16 +20,16 @@ export function AuthShell({
   children,
 }: AuthShellProps) {
   return (
-    <div className="botanical-backdrop flex flex-1 flex-col items-center justify-center px-4 py-12 text-ink sm:px-6">
-      <div className="w-full max-w-sm">
-        <div className="mb-6 flex flex-col items-center text-center">
+    <div className="flex flex-1 flex-col items-center justify-center bg-canvas px-6 py-12 text-ink">
+      <div className="w-full max-w-[400px]">
+        <div className="mb-8 flex flex-col items-start">
           <Link
             href="/"
-            className="rounded-2xl p-1 transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
+            className="rounded-lg transition-opacity duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
           >
             <SerevaLogo />
           </Link>
-          <h1 className="mt-5 font-serif text-3xl font-semibold tracking-tight text-ink">
+          <h1 className="mt-6 text-[28px] leading-[1.15] font-medium tracking-[-0.02em] text-ink">
             {title}
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-ink-soft">
@@ -37,13 +37,13 @@ export function AuthShell({
           </p>
         </div>
 
-        <main className="calm-card p-5 sm:p-7">{children}</main>
+        <main className="calm-card rounded-2xl p-6">{children}</main>
 
-        <p className="mt-5 text-center text-sm text-ink-soft">
+        <p className="mt-6 text-center text-sm text-ink-soft">
           {footerPrompt}{" "}
           <Link
             href={footerLinkHref}
-            className="font-semibold text-sage-deep underline decoration-sage/40 underline-offset-4 transition-colors hover:decoration-sage-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
+            className="font-medium text-sage underline decoration-sage/40 underline-offset-4 transition-colors duration-150 hover:decoration-sage focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
           >
             {footerLinkLabel}
           </Link>

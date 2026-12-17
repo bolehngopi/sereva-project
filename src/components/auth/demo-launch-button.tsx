@@ -1,12 +1,12 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 interface DemoLaunchButtonProps {
   label?: string;
-  variant?: "primary" | "secondary" | "subtle";
+  variant?: "primary" | "secondary" | "inverted";
   className?: string;
 }
 
@@ -14,7 +14,7 @@ interface DemoLaunchButtonProps {
  * Masuk otomatis 1 klik ke akun demo publik Sereva dengan data sampel 7 hari.
  */
 export function DemoLaunchButton({
-  label = "Coba Ruang Kerja Demo (1-Klik)",
+  label = "Coba ruang kerja demo",
   variant = "primary",
   className = "",
 }: DemoLaunchButtonProps) {
@@ -31,13 +31,13 @@ export function DemoLaunchButton({
         const data = (await res.json().catch(() => null)) as {
           error?: string;
         } | null;
-        throw new Error(data?.error || "Tidak dapat membuka ruang kerja demo.");
+        throw new Error(data?.error || "Tidak dapat membuka ruang kerja demo");
       }
       router.push("/workspace");
       router.refresh();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Gagal masuk ke mode demo.",
+        err instanceof Error ? err.message : "Gagal masuk ke mode demo",
       );
       setIsPending(false);
     }
@@ -45,21 +45,23 @@ export function DemoLaunchButton({
 
   const styles =
     variant === "primary"
-      ? "bg-sage text-white hover:bg-sage-deep shadow-[0_6px_18px_-6px_rgba(76,112,92,0.55)]"
-      : variant === "secondary"
-        ? "border border-sage/25 bg-sage-tint text-sage-deep hover:bg-[#dce8df]"
-        : "border border-linen bg-surface text-ink hover:bg-oat";
+      ? "bg-sage text-white hover:bg-sage-deep"
+      : variant === "inverted"
+        ? "bg-[#ebf2ed] text-[#111c17] hover:bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]"
+        : "border border-linen-strong bg-surface text-ink hover:bg-subtle";
 
   return (
-    <div className="flex flex-col gap-2">
+    <div
+      className={`inline-flex flex-col gap-1.5 ${className.includes("w-full") ? "w-full" : ""}`}
+    >
       <button
         type="button"
         onClick={handleLaunch}
         disabled={isPending}
-        className={`inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl px-6 py-2.5 text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-65 ${styles} ${className}`}
+        className={`inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-5 text-sm font-medium transition-[background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-60 ${styles} ${className}`}
       >
-        <Sparkles className="size-4 shrink-0" />
-        <span>{isPending ? "Menyiapkan ruang kerja 7 hari…" : label}</span>
+        <span>{isPending ? "Menyiapkan ruang kerja…" : label}</span>
+        <ArrowRight aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.5} />
       </button>
       {error ? (
         <p role="alert" className="text-xs font-medium text-terracotta">

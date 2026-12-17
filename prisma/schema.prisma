@@ -120,6 +120,7 @@ model Task {
   user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   title            String
   notes            String?
+  dueDate          DateTime?
   cognitiveLoad    CognitiveLoad  @default(MEDIUM)
   estimatedMinutes Int            @default(25)
   status           TaskStatus     @default(TODO)

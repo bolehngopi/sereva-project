@@ -1,12 +1,6 @@
 "use client";
 
 import {
-  Battery,
-  BatteryFull,
-  BatteryLow,
-  BatteryMedium,
-  BatteryWarning,
-  Brain,
   Check,
   CheckCircle2,
   Clock,
@@ -15,12 +9,16 @@ import {
   Play,
   Plus,
   ShieldAlert,
-  Sparkles,
+  ShieldCheck,
   Trash2,
   Wind,
+  X,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { EnergyRhythmBars } from "@/components/brand/energy-rhythm-bars";
+import { APPLE_EASE, APPLE_SPRING } from "@/components/motion/motion-config";
 import {
   buildAdaptivePlan,
   type CognitiveLoadLevel,
@@ -28,34 +26,39 @@ import {
 } from "@/lib/planner-engine";
 
 const ENERGY_LEVELS = [
-  { level: 1, label: "Lelah", short: "1", icon: BatteryWarning },
-  { level: 2, label: "Rendah", short: "2", icon: BatteryLow },
-  { level: 3, label: "Stabil", short: "3", icon: BatteryMedium },
-  { level: 4, label: "Jernih", short: "4", icon: Battery },
-  { level: 5, label: "Prima", short: "5", icon: BatteryFull },
+  { level: 1, label: "Lelah" },
+  { level: 2, label: "Rendah" },
+  { level: 3, label: "Stabil" },
+  { level: 4, label: "Jernih" },
+  { level: 5, label: "Prima" },
 ] as const;
 
 const LOAD_STYLES: Record<
   CognitiveLoadLevel,
-  { label: string; shortLabel: string; badgeClass: string; activeClass: string }
+  {
+    label: string;
+    shortLabel: string;
+    dotClass: string;
+    activeClass: string;
+  }
 > = {
   LOW: {
-    label: "Beban Ringan",
+    label: "Beban ringan",
     shortLabel: "Ringan",
-    badgeClass: "bg-sage-tint text-sage-deep",
-    activeClass: "border-sage bg-sage text-white shadow-xs",
+    dotClass: "bg-sage",
+    activeClass: "border-sage bg-sage text-white",
   },
   MEDIUM: {
-    label: "Beban Sedang",
+    label: "Beban sedang",
     shortLabel: "Sedang",
-    badgeClass: "bg-amber-tint text-amber-warm",
-    activeClass: "border-amber-warm bg-amber-warm text-white shadow-xs",
+    dotClass: "bg-amber-warm",
+    activeClass: "border-amber-warm bg-amber-warm text-white",
   },
   HIGH: {
-    label: "Beban Berat",
+    label: "Beban berat",
     shortLabel: "Berat",
-    badgeClass: "bg-terracotta-tint text-terracotta",
-    activeClass: "border-terracotta bg-terracotta text-white shadow-xs",
+    dotClass: "bg-terracotta",
+    activeClass: "border-terracotta bg-terracotta text-white",
   },
 };
 
@@ -66,6 +69,7 @@ export function EnergyPlannerWorkspace() {
   const [loading, setLoading] = useState(true);
   const [savingEnergy, setSavingEnergy] = useState(false);
   const [addingTask, setAddingTask] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [seeding, setSeeding] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -80,7 +84,7 @@ export function EnergyPlannerWorkspace() {
     setError(null);
     try {
       const res = await fetch("/api/tasks", { cache: "no-store" });
-      if (!res.ok) throw new Error("Gagal memuat data perencana.");
+      if (!res.ok) throw new Error("Gagal memuat data perencana");
       const data = (await res.json()) as {
         tasks: PlannerTaskItem[];
         currentEnergy: number;
@@ -89,7 +93,7 @@ export function EnergyPlannerWorkspace() {
       setEnergyLevel(data.currentEnergy ?? 3);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Tidak dapat memuat perencana.",
+        err instanceof Error ? err.message : "Tidak dapat memuat perencana",
       );
     } finally {
       setLoading(false);
@@ -101,7 +105,7 @@ export function EnergyPlannerWorkspace() {
     async function fetchInitial() {
       try {
         const res = await fetch("/api/tasks", { cache: "no-store" });
-        if (!res.ok) throw new Error("Gagal memuat data perencana.");
+        if (!res.ok) throw new Error("Gagal memuat data perencana");
         const data = (await res.json()) as {
           tasks: PlannerTaskItem[];
           currentEnergy: number;
@@ -116,7 +120,7 @@ export function EnergyPlannerWorkspace() {
           setError(
             err instanceof Error
               ? err.message
-              : "Tidak dapat memuat perencana.",
+              : "Tidak dapat memuat perencana",
           );
         }
       } finally {
@@ -128,6 +132,36 @@ export function EnergyPlannerWorkspace() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape" && drawerOpen) {
+        setDrawerOpen(false);
+        return;
+      }
+      if (
+        e.key.toLowerCase() === "n" &&
+        !drawerOpen &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey
+      ) {
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName.toLowerCase();
+        if (
+          tag !== "input" &&
+          tag !== "textarea" &&
+          tag !== "select" &&
+          !target?.isContentEditable
+        ) {
+          e.preventDefault();
+          setDrawerOpen(true);
+        }
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [drawerOpen]);
 
   const plan = useMemo(
     () => buildAdaptivePlan(tasks, energyLevel),
@@ -154,15 +188,15 @@ export function EnergyPlannerWorkspace() {
           note: energyNote.trim() || undefined,
         }),
       });
-      if (!res.ok) throw new Error("Gagal menyimpan cek energi.");
+      if (!res.ok) throw new Error("Gagal menyimpan cek energi");
       setEnergyNote("");
       setFeedback(
-        `Energi diperbarui ke ${level}/5 — urutan tugas dan jeda istirahat langsung disesuaikan.`,
+        `Energi diperbarui ke ${level}/5 — antrean dan jeda disesuaikan`,
       );
     } catch (err) {
       setEnergyLevel(previous);
       setError(
-        err instanceof Error ? err.message : "Gagal memperbarui energi.",
+        err instanceof Error ? err.message : "Gagal memperbarui energi",
       );
     } finally {
       setSavingEnergy(false);
@@ -172,7 +206,7 @@ export function EnergyPlannerWorkspace() {
   async function handleAddTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (title.trim().length < 2) {
-      setError("Masukkan judul tugas minimal 2 karakter.");
+      setError("Masukkan judul tugas minimal 2 karakter");
       return;
     }
 
@@ -197,17 +231,16 @@ export function EnergyPlannerWorkspace() {
       } | null;
 
       if (!res.ok || !data?.task) {
-        throw new Error(data?.error || "Gagal menambahkan tugas.");
+        throw new Error(data?.error || "Gagal menambahkan tugas");
       }
 
       setTasks((prev) => [data.task!, ...prev]);
       setTitle("");
       setNotes("");
-      setFeedback(
-        "Tugas ditambahkan dan disusun otomatis mengikuti tingkat energimu saat ini.",
-      );
+      setDrawerOpen(false);
+      setFeedback("Tugas ditambahkan sesuai kapasitas energimu");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal menambah tugas.");
+      setError(err instanceof Error ? err.message : "Gagal menambah tugas");
     } finally {
       setAddingTask(false);
     }
@@ -215,6 +248,8 @@ export function EnergyPlannerWorkspace() {
 
   async function handleToggleComplete(task: PlannerTaskItem) {
     const nextStatus = task.status === "COMPLETED" ? "TODO" : "COMPLETED";
+    setError(null);
+    setFeedback(null);
     setTasks((prev) =>
       prev.map((item) =>
         item.id === task.id ? { ...item, status: nextStatus } : item,
@@ -226,18 +261,31 @@ export function EnergyPlannerWorkspace() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: nextStatus }),
       });
-      if (!res.ok) throw new Error("Gagal mengubah status tugas.");
-    } catch {
+      if (!res.ok) throw new Error("Gagal mengubah status tugas");
+      setFeedback(
+        nextStatus === "COMPLETED"
+          ? "Tugas ditandai selesai"
+          : "Tugas dikembalikan ke antrean",
+      );
+    } catch (err) {
       void loadPlannerData();
+      setError(
+        err instanceof Error ? err.message : "Gagal mengubah status tugas",
+      );
     }
   }
 
   async function handleDeleteTask(taskId: string) {
+    setError(null);
+    setFeedback(null);
     setTasks((prev) => prev.filter((item) => item.id !== taskId));
     try {
-      await fetch(`/api/tasks/${taskId}`, { method: "DELETE" });
-    } catch {
+      const res = await fetch(`/api/tasks/${taskId}`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Gagal menghapus tugas");
+      setFeedback("Tugas dihapus dari antrean");
+    } catch (err) {
       void loadPlannerData();
+      setError(err instanceof Error ? err.message : "Gagal menghapus tugas");
     }
   }
 
@@ -250,12 +298,12 @@ export function EnergyPlannerWorkspace() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reset: false }),
       });
-      if (!res.ok) throw new Error("Gagal memuat data sampel.");
+      if (!res.ok) throw new Error("Gagal memuat data sampel");
       await loadPlannerData();
-      setFeedback("Data sampel 7 hari (tugas, energi, dan refleksi) berhasil dimuat.");
+      setFeedback("Data sampel 7 hari berhasil dimuat");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Gagal memuat data sampel.",
+        err instanceof Error ? err.message : "Gagal memuat data sampel",
       );
     } finally {
       setSeeding(false);
@@ -264,59 +312,74 @@ export function EnergyPlannerWorkspace() {
 
   if (loading) {
     return (
-      <div className="flex flex-col gap-6">
-        <div className="calm-card h-48 animate-pulse rounded-2xl" />
-        <div className="grid gap-5 lg:grid-cols-12">
-          <div className="calm-card h-80 animate-pulse rounded-2xl lg:col-span-4" />
-          <div className="calm-card h-80 animate-pulse rounded-2xl lg:col-span-8" />
+      <div className="flex flex-col gap-5 sm:gap-6">
+        <div className="h-14 w-64 rounded-xl bg-subtle" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((k) => (
+            <div key={k} className="calm-card h-24 rounded-xl" />
+          ))}
+        </div>
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="calm-card h-96 rounded-2xl lg:col-span-8" />
+          <div className="calm-card h-64 rounded-2xl lg:col-span-4" />
         </div>
       </div>
     );
   }
 
+  const taskCount = plan.blocks.filter((b) => b.kind === "TASK").length;
+  const breakCount = plan.blocks.filter((b) => b.kind === "BREAK").length;
+
   return (
     <div className="flex flex-col gap-6">
-      {/* Header Halaman */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      {/* Page Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-linen pb-5">
         <div>
-          <h1 className="font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-            Rencanakan sesuai energimu.
+          <h1 className="text-[28px] leading-[1.15] font-medium tracking-[-0.02em] text-ink">
+            Perencana hari ini
           </h1>
+          <p className="mt-1 text-sm text-ink-soft">
+            Urutan tugas dan jeda otomatis mengikuti energimu
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
           {tasks.length === 0 ? (
             <button
               type="button"
               onClick={handleSeedSample}
               disabled={seeding}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-sage/25 bg-sage-tint px-4 py-2.5 text-xs font-semibold text-sage-deep transition-colors hover:bg-[#dce8df] disabled:opacity-60"
+              className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-[10px] border border-linen-strong bg-surface px-3 text-center text-xs font-medium text-ink transition-colors duration-150 hover:bg-subtle disabled:opacity-60 sm:h-10 sm:flex-none sm:px-4 sm:text-sm"
             >
-              <Sparkles className="size-4" />
-              <span>{seeding ? "Memuat sampel…" : "Muat Data Sampel 7 Hari"}</span>
+              {seeding ? "Memuat sampel…" : "Muat data 7 hari"}
             </button>
           ) : null}
-          <Link
-            href="/workspace/reframe"
-            className="inline-flex items-center gap-2 rounded-xl border border-linen bg-surface px-4 py-2.5 text-xs font-semibold text-ink-soft transition-colors hover:bg-oat hover:text-ink"
+
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-sage px-3 text-sm font-medium text-white transition-[background-color,transform] duration-150 active:scale-[0.98] hover:bg-sage-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage sm:h-10 sm:flex-none sm:px-4"
           >
-            <Brain className="size-4 text-sage" />
-            <span>Merasa Buntu? Refleksi CBT</span>
-          </Link>
+            <Plus aria-hidden="true" className="size-4" strokeWidth={1.5} />
+            <span>Tambah tugas</span>
+            <kbd className="hidden rounded border border-white/25 bg-white/10 px-1.5 py-0.5 font-mono text-[11px] leading-none text-white/85 sm:inline-flex">
+              N
+            </kbd>
+          </button>
         </div>
       </div>
 
-      {/* Notifikasi lembut */}
       {feedback ? (
         <div
           role="status"
-          className="flex items-center justify-between gap-3 rounded-2xl border border-sage/20 bg-sage-tint/85 px-5 py-3.5 text-sm font-medium text-sage-deep"
+          aria-live="polite"
+          className="flex items-center justify-between gap-4 rounded-xl border border-sage/20 bg-sage-tint px-4 py-3 text-sm text-sage-deep"
         >
           <span>{feedback}</span>
           <button
             type="button"
             onClick={() => setFeedback(null)}
-            className="cursor-pointer text-xs underline opacity-75 hover:opacity-100"
+            className="cursor-pointer text-xs font-medium underline underline-offset-4 opacity-80 hover:opacity-100"
           >
             Tutup
           </button>
@@ -326,491 +389,608 @@ export function EnergyPlannerWorkspace() {
       {error ? (
         <div
           role="alert"
-          className="rounded-2xl border border-terracotta/25 bg-terracotta-tint px-5 py-3.5 text-sm font-medium text-terracotta"
+          className="rounded-xl border border-terracotta/25 bg-terracotta-tint px-4 py-3 text-sm text-terracotta"
         >
           {error}
         </div>
       ) : null}
 
-      {/* Kartu Cek Energi */}
-      <section className="calm-card p-5 sm:p-6">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      {/* Energy Check-In Panel with Apple Spring Segmented Selector */}
+      <section className="calm-card rounded-2xl p-4 sm:p-6">
+        <div className="flex flex-col gap-5 sm:gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
             <div className="flex items-center gap-2.5">
-              <span className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
-                Energi hari ini
+              <EnergyRhythmBars level={plan.profile.level} />
+              <span className="text-xs text-ink-muted">
+                Energi mental saat ini
               </span>
               {savingEnergy ? (
-                <span className="text-xs font-medium text-sage">
-                  Menyimpan…
-                </span>
+                <span className="text-xs text-sage">Menyimpan…</span>
               ) : null}
             </div>
-            <h2 className="mt-1.5 font-serif text-2xl font-semibold text-ink sm:text-[26px]">
-              {plan.profile.level} / 5 — {plan.profile.label}
+            <h2 className="mt-2 text-xl leading-snug font-medium text-ink tabular-nums">
+              {plan.profile.level}/5 — {plan.profile.label}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+            <p className="mt-1 text-sm leading-relaxed text-ink-soft">
               {plan.profile.summary}
             </p>
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div className="flex w-full flex-col gap-3 lg:w-auto lg:min-w-[360px]">
             <div
               role="radiogroup"
               aria-label="Pilih tingkat energi mental dari 1 sampai 5"
-              className="grid grid-cols-5 gap-2.5"
+              className="grid grid-cols-5 gap-1 rounded-xl bg-subtle p-1"
             >
               {ENERGY_LEVELS.map((item) => {
-                const Icon = item.icon;
                 const isSelected = energyLevel === item.level;
                 const toneActive =
                   item.level <= 2
-                    ? "border-terracotta bg-terracotta text-white shadow-[0_6px_16px_-6px_rgba(188,93,68,0.6)]"
+                    ? "bg-terracotta"
                     : item.level === 3
-                      ? "border-amber-warm bg-amber-warm text-white shadow-[0_6px_16px_-6px_rgba(194,133,56,0.55)]"
-                      : "border-sage bg-sage text-white shadow-[0_6px_16px_-6px_rgba(76,112,92,0.55)]";
+                      ? "bg-amber-warm"
+                      : "bg-sage";
 
                 return (
                   <button
                     key={item.level}
+                    id={`planner-energy-${item.level}`}
                     type="button"
                     role="radio"
                     aria-checked={isSelected}
+                    tabIndex={isSelected ? 0 : -1}
                     onClick={() => handleSelectEnergy(item.level)}
-                    className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border px-3 py-3 text-center transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage ${
-                      isSelected
-                        ? toneActive
-                        : "border-linen bg-canvas/75 text-ink-soft hover:border-sage/35 hover:bg-oat/80"
+                    onKeyDown={(event) => {
+                      if (
+                        !["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"].includes(
+                          event.key,
+                        )
+                      ) {
+                        return;
+                      }
+                      event.preventDefault();
+                      const direction =
+                        event.key === "ArrowLeft" || event.key === "ArrowUp"
+                          ? -1
+                          : 1;
+                      const nextLevel =
+                        ((item.level - 1 + direction + ENERGY_LEVELS.length) %
+                          ENERGY_LEVELS.length) +
+                        1;
+                      void handleSelectEnergy(nextLevel);
+                      window.requestAnimationFrame(() => {
+                        document
+                          .getElementById(`planner-energy-${nextLevel}`)
+                          ?.focus();
+                      });
+                    }}
+                    className={`relative flex min-h-11 cursor-pointer flex-col items-center justify-center rounded-lg px-2 py-2 text-center transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage ${
+                      isSelected ? "text-white" : "text-ink-soft hover:text-ink"
                     }`}
                   >
-                    <Icon className="size-4" />
-                    <span className="font-mono text-sm font-bold">
-                      {item.short}
+                    {isSelected ? (
+                      <motion.span
+                        layoutId="planner-energy-pill"
+                        transition={APPLE_SPRING}
+                        className={`absolute inset-0 rounded-lg shadow-[0_1px_3px_rgba(20,38,29,0.14)] ${toneActive}`}
+                      />
+                    ) : null}
+                    <span className="relative z-10 font-mono text-sm font-medium tabular-nums">
+                      {item.level}
                     </span>
-                    <span className="text-[11px] font-medium">{item.label}</span>
+                    <span className="relative z-10 mt-0.5 text-xs">
+                      {item.label}
+                    </span>
                   </button>
                 );
               })}
             </div>
 
+            <label htmlFor="energy-note" className="sr-only">
+              Catatan energi (opsional)
+            </label>
             <input
+              id="energy-note"
               type="text"
               value={energyNote}
               onChange={(e) => setEnergyNote(e.target.value)}
               placeholder="Catatan energi (opsional)"
-              className="w-full rounded-xl border border-linen bg-canvas/70 px-3.5 py-2.5 text-xs text-ink placeholder:text-ink-muted focus:border-sage focus:bg-surface focus:outline-none"
+              className="h-10 w-full rounded-[10px] border border-linen bg-canvas px-3 text-sm text-ink placeholder:text-xs placeholder:text-ink-muted/70 focus:border-sage focus:bg-surface focus:outline-none"
             />
-          </div>
-        </div>
-
-        {/* Ringkasan Jadwal Adaptif */}
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="calm-subcard rounded-2xl px-4 py-3">
-            <p className="text-[11px] font-medium text-ink-muted">
-              Ritme Jeda Wajib
-            </p>
-            <p className="mt-1 font-mono text-sm font-semibold text-ink">
-              Tiap {plan.profile.breakIntervalMinutes} mnt
-            </p>
-          </div>
-          <div className="calm-subcard rounded-2xl px-4 py-3">
-            <p className="text-[11px] font-medium text-ink-muted">
-              Rencana Fokus
-            </p>
-            <p className="mt-1 font-mono text-sm font-semibold text-ink">
-              {plan.totalPlannedFocusMinutes} menit
-            </p>
-          </div>
-          <div className="rounded-2xl border border-sage/15 bg-sage-tint/70 px-4 py-3">
-            <p className="text-[11px] font-medium text-sage-deep">
-              Jeda Pemulihan
-            </p>
-            <p className="mt-1 font-mono text-sm font-semibold text-sage-deep">
-              {plan.totalPlannedBreakMinutes} menit
-            </p>
-          </div>
-          <div className="calm-subcard rounded-2xl px-4 py-3">
-            <p className="text-[11px] font-medium text-ink-muted">
-              Tugas Berat Diparkir
-            </p>
-            <p className="mt-1 font-mono text-sm font-semibold text-ink">
-              {plan.deferredHighLoad.length} tugas
-            </p>
           </div>
         </div>
       </section>
 
-      {/* Kolom Utama */}
-      <div className="grid items-start gap-5 lg:grid-cols-12">
-        {/* Kiri: Form Tambah Tugas */}
-        <section className="calm-card p-5 sm:p-6 lg:col-span-4">
-          <div className="flex items-center gap-2">
-            <Plus className="size-4 text-sage" />
-            <h2 className="font-serif text-xl font-semibold text-ink">
-              Tambah Tugas
-            </h2>
-          </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
-            Pilih tingkat beban kognitifnya agar Sereva menempatkan urutan yang
-            paling aman bagi energimu.
+      {/* 4 Pure-Number Stat Cards */}
+      <section
+        aria-label="Ringkasan jadwal adaptif"
+        className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
+      >
+        <div className="calm-card rounded-xl p-4 sm:p-5">
+          <p className="text-xs text-ink-muted">Ritme jeda wajib</p>
+          <p className="mt-2 font-mono text-[28px] leading-none font-medium text-ink tabular-nums">
+            {plan.profile.breakIntervalMinutes} mnt
           </p>
+          <p className="mt-2 text-xs text-ink-soft">
+            Interval fokus sebelum istirahat
+          </p>
+        </div>
 
-          <form onSubmit={handleAddTask} className="mt-5 flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="task-title"
-                className="text-xs font-semibold text-ink"
-              >
-                Judul tugas
-              </label>
-              <input
-                id="task-title"
-                type="text"
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Misal: Susun kerangka slide presentasi"
-                className="min-h-11 rounded-xl border border-linen-strong bg-canvas/55 px-3.5 text-sm text-ink placeholder:text-ink-muted/75 focus:border-sage focus:bg-surface focus:outline-none"
+        <div className="calm-card rounded-xl p-4 sm:p-5">
+          <p className="text-xs text-ink-muted">Rencana fokus</p>
+          <p className="mt-2 font-mono text-[28px] leading-none font-medium text-ink tabular-nums">
+            {plan.totalPlannedFocusMinutes} mnt
+          </p>
+          <p className="mt-2 text-xs text-ink-soft">
+            {taskCount} tugas aktif di antrean
+          </p>
+        </div>
+
+        <div className="calm-card rounded-xl p-4 sm:p-5">
+          <p className="text-xs text-ink-muted">Jeda pemulihan</p>
+          <p className="mt-2 font-mono text-[28px] leading-none font-medium text-sage tabular-nums">
+            {plan.totalPlannedBreakMinutes} mnt
+          </p>
+          <p className="mt-2 text-xs text-ink-soft">
+            {breakCount} sesi jeda tersisip
+          </p>
+        </div>
+
+        <a
+          href="#pelindung-burnout"
+          className="calm-card block rounded-xl p-4 transition-colors duration-150 hover:bg-subtle/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage sm:p-5"
+        >
+          <p className="text-xs text-ink-muted">Tugas berat diparkir</p>
+          <p className="mt-2 font-mono text-[28px] leading-none font-medium text-terracotta tabular-nums">
+            {plan.deferredHighLoad.length}
+          </p>
+          <p className="mt-2 text-xs text-ink-soft">
+            {plan.deferredHighLoad.length > 0
+              ? "Dilindungi hingga energi ≥ 4/5"
+              : "Semua tugas siap dikerjakan"}
+          </p>
+        </a>
+      </section>
+
+      {/* Main Split: Gliding Adaptive Queue (8 cols) + Bounded Right Rail (4 cols) */}
+      <div className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <section className="calm-card min-w-0 overflow-hidden rounded-2xl lg:col-span-8">
+          <div className="flex items-center justify-between gap-3 border-b border-linen px-4 py-4 sm:gap-4 sm:px-6">
+            <div>
+              <h2 className="text-base font-medium text-ink">
+                Antrean fokus adaptif
+              </h2>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                Prioritas untuk energi {plan.profile.level}/5
+              </p>
+            </div>
+            <span className="font-mono text-xs text-ink-muted tabular-nums">
+              {taskCount} tugas · {breakCount} jeda
+            </span>
+          </div>
+
+          {plan.blocks.length === 0 ? (
+            <div className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
+              <CheckCircle2
+                aria-hidden="true"
+                className="size-6 text-sage"
+                strokeWidth={1.5}
               />
+              <p className="text-base font-medium text-ink">
+                Antrean aktif sudah bersih
+              </p>
+              <p className="max-w-sm text-sm text-ink-muted">
+                Tekan N untuk menambah tugas baru atau muat data sampel 7 hari
+              </p>
             </div>
-
-            <div className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold text-ink">
-                Beban Kognitif
-              </span>
-              <div className="grid grid-cols-3 gap-2">
-                {(["LOW", "MEDIUM", "HIGH"] as const).map((load) => {
-                  const active = cognitiveLoad === load;
+          ) : (
+            <div className="serene-scroll max-h-[540px] divide-y divide-linen overflow-y-auto overscroll-contain">
+              {plan.blocks.map((block) => {
+                if (block.kind === "BREAK") {
+                  const BreakIcon =
+                    block.breakType === "eye_rest"
+                      ? Eye
+                      : block.breakType === "stretch"
+                        ? Coffee
+                        : Wind;
                   return (
-                    <button
-                      key={load}
-                      type="button"
-                      onClick={() => setCognitiveLoad(load)}
-                      className={`cursor-pointer rounded-xl border px-2 py-2.5 text-xs font-semibold transition-all ${
-                        active
-                          ? LOAD_STYLES[load].activeClass
-                          : "border-linen bg-canvas/75 text-ink-soft hover:bg-oat"
-                      }`}
+                    <motion.div
+                      key={block.id}
+                      layout
+                      transition={APPLE_SPRING}
+                      className="flex flex-col justify-between gap-3 bg-sage-tint/60 px-4 py-4 sm:flex-row sm:items-center sm:px-6"
                     >
-                      {LOAD_STYLES[load].shortLabel}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+                      <div className="flex items-center gap-3">
+                        <BreakIcon
+                          aria-hidden="true"
+                          className="size-4 shrink-0 text-sage"
+                          strokeWidth={1.5}
+                        />
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-medium text-sage-deep">
+                            {block.title}
+                          </span>
+                          <span className="font-mono text-xs text-sage tabular-nums">
+                            {block.durationMinutes} mnt
+                          </span>
+                        </div>
+                      </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="task-minutes"
-                className="flex items-center justify-between text-xs font-semibold text-ink"
-              >
-                <span>Perkiraan durasi</span>
-                <span className="font-mono text-sage-deep">
-                  {estimatedMinutes} mnt
-                </span>
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                {[10, 15, 25, 35, 45, 60].map((mins) => (
-                  <button
-                    key={mins}
-                    type="button"
-                    onClick={() => setEstimatedMinutes(mins)}
-                    className={`cursor-pointer rounded-xl border px-3 py-1.5 font-mono text-xs font-medium transition-colors ${
-                      estimatedMinutes === mins
-                        ? "border-sage/35 bg-sage-tint text-sage-deep"
-                        : "border-linen bg-canvas/75 text-ink-soft hover:bg-oat"
+                      <Link
+                        href={`/workspace/focus?mode=break&minutes=${block.durationMinutes}`}
+                        className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-sage/25 bg-surface px-3.5 text-xs font-medium text-sage-deep transition-colors duration-150 hover:bg-sage hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
+                      >
+                        <Wind aria-hidden="true" className="size-4" strokeWidth={1.5} />
+                        <span>Mulai jeda</span>
+                      </Link>
+                    </motion.div>
+                  );
+                }
+
+                const { task } = block;
+                const loadMeta = LOAD_STYLES[task.cognitiveLoad];
+                const isTopPriority = block.priorityRank === 1;
+
+                return (
+                  <motion.article
+                    key={task.id}
+                    layout
+                    transition={APPLE_SPRING}
+                    title={block.rationale}
+                    className={`flex flex-col justify-between gap-4 px-4 py-4 transition-colors duration-150 sm:flex-row sm:items-center sm:px-6 ${
+                      isTopPriority
+                        ? "bg-canvas/70 hover:bg-subtle/60"
+                        : "hover:bg-canvas/55"
                     }`}
                   >
-                    {mins}m
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="task-notes"
-                className="text-xs font-semibold text-ink"
-              >
-                Catatan{" "}
-                <span className="font-normal text-ink-muted">(opsional)</span>
-              </label>
-              <textarea
-                id="task-notes"
-                rows={2}
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Langkah kecil pertama atau konteks singkat…"
-                className="rounded-xl border border-linen-strong bg-canvas/55 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/75 focus:border-sage focus:bg-surface focus:outline-none"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={addingTask}
-              className="mt-1 inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-sage px-4 text-sm font-semibold text-white shadow-[0_6px_16px_-6px_rgba(76,112,92,0.5)] transition-colors hover:bg-sage-deep disabled:opacity-60"
-            >
-              <Plus className="size-4" />
-              <span>
-                {addingTask ? "Menjadwalkan…" : "Tambahkan ke Antrean Adaptif"}
-              </span>
-            </button>
-          </form>
-        </section>
-
-        {/* Kanan: Antrean Adaptif + Jeda + Pelindung Burnout */}
-        <section className="flex flex-col gap-5 lg:col-span-8">
-          <div className="calm-card p-5 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-linen pb-4">
-              <div>
-                <h2 className="font-serif text-xl font-semibold text-ink">
-                  Antrean Fokus Adaptif
-                </h2>
-                <p className="mt-0.5 text-xs text-ink-muted">
-                  Disusun otomatis untuk Energi {plan.profile.level}/5 lengkap
-                  dengan jeda pemulihan.
-                </p>
-              </div>
-              <span className="rounded-full bg-sage-tint px-3.5 py-1 font-mono text-xs font-semibold text-sage-deep">
-                {plan.blocks.filter((b) => b.kind === "TASK").length} tugas ·{" "}
-                {plan.blocks.filter((b) => b.kind === "BREAK").length} jeda
-              </span>
-            </div>
-
-            {plan.blocks.length === 0 ? (
-              <div className="flex flex-col items-center justify-center gap-3 py-14 text-center">
-                <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-sage-tint text-sage-deep">
-                  <CheckCircle2 className="size-6" />
-                </span>
-                <div>
-                  <p className="font-serif text-lg font-semibold text-ink">
-                    Antrean aktifmu sudah bersih.
-                  </p>
-                  <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-ink-muted">
-                    Tambahkan tugas di sebelah kiri, muat data sampel 7 hari,
-                    atau gunakan Refleksi CBT untuk mengubah rasa cemas menjadi
-                    satu langkah ringan.
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div className="mt-5 flex flex-col gap-3.5">
-                {plan.blocks.map((block) => {
-                  if (block.kind === "BREAK") {
-                    const BreakIcon =
-                      block.breakType === "eye_rest"
-                        ? Eye
-                        : block.breakType === "stretch"
-                          ? Coffee
-                          : Wind;
-                    return (
-                      <div
-                        key={block.id}
-                        className="flex flex-col justify-between gap-3 rounded-2xl border border-dashed border-sage/35 bg-sage-tint/45 px-5 py-4 sm:flex-row sm:items-center"
+                    <div className="flex items-start gap-3.5">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleComplete(task)}
+                        aria-label={`Tandai ${task.title} selesai`}
+                        className="mt-0.5 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-linen-strong bg-surface text-transparent transition-colors duration-150 hover:border-sage hover:bg-sage-tint hover:text-sage focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
                       >
-                        <div className="flex items-start gap-3.5">
-                          <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface text-sage-deep">
-                            <BreakIcon className="size-4" />
+                        <Check aria-hidden="true" className="size-4" strokeWidth={2} />
+                      </button>
+
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-baseline gap-2">
+                          <span className="font-mono text-xs text-ink-muted tabular-nums">
+                            #{block.priorityRank}
                           </span>
-                          <div>
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-[11px] font-semibold tracking-wide text-sage-deep">
-                                Jeda Pemulihan Wajib
-                              </span>
-                              <span className="font-mono text-xs font-semibold text-sage-deep">
-                                · {block.durationMinutes} mnt
-                              </span>
-                            </div>
-                            <p className="mt-0.5 text-sm font-semibold text-ink">
-                              {block.title}
-                            </p>
-                            <p className="mt-0.5 text-xs leading-relaxed text-ink-soft">
-                              {block.rationale}
-                            </p>
-                          </div>
-                        </div>
-
-                        <Link
-                          href={`/workspace/focus?mode=break&minutes=${block.durationMinutes}`}
-                          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-sage/25 bg-surface px-4 py-2 text-xs font-semibold text-sage-deep transition-colors hover:bg-sage hover:text-white"
-                        >
-                          <Wind className="size-3.5" />
-                          <span>Mulai Jeda</span>
-                        </Link>
-                      </div>
-                    );
-                  }
-
-                  const { task } = block;
-                  const loadMeta = LOAD_STYLES[task.cognitiveLoad];
-
-                  return (
-                    <article
-                      key={block.id}
-                      className="calm-subcard flex flex-col justify-between gap-4 rounded-2xl p-4.5 transition-all hover:border-sage/30 hover:bg-surface sm:flex-row sm:items-center"
-                    >
-                      <div className="flex items-start gap-3.5">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleComplete(task)}
-                          aria-label={`Tandai "${task.title}" selesai`}
-                          className="mt-0.5 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-linen-strong bg-surface text-transparent transition-colors hover:border-sage hover:text-sage"
-                        >
-                          <Check className="size-3.5" />
-                        </button>
-
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-xs font-bold text-ink-muted">
-                              #{block.priorityRank}
-                            </span>
-                            <span
-                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${loadMeta.badgeClass}`}
-                            >
-                              {loadMeta.label}
-                            </span>
-                            <span className="inline-flex items-center gap-1 font-mono text-xs text-ink-muted">
-                              <Clock className="size-3" />
-                              {task.estimatedMinutes} mnt
-                            </span>
-                            {task.isMicroAction ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-sage-tint px-2.5 py-0.5 text-[11px] font-semibold text-sage-deep">
-                                <Sparkles className="size-3" />
-                                Aksi Mikro CBT
-                              </span>
-                            ) : null}
-                          </div>
-
-                          <h3 className="mt-1.5 text-[15px] font-semibold text-ink">
+                          <h3 className="text-sm font-medium text-ink">
                             {task.title}
                           </h3>
-                          {task.notes ? (
-                            <p className="mt-1 text-xs leading-relaxed text-ink-soft">
-                              {task.notes}
-                            </p>
-                          ) : null}
-                          <p className="mt-1.5 text-[11px] text-ink-muted">
-                            {block.rationale}
+                        </div>
+
+                        {task.notes ? (
+                          <p className="mt-1 line-clamp-1 text-[13px] text-ink-soft">
+                            {task.notes}
                           </p>
+                        ) : null}
+
+                        <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-ink-muted">
+                          <span className="inline-flex items-center gap-1.5 text-ink-soft">
+                            <span
+                              aria-hidden="true"
+                              className={`size-1.5 rounded-full ${loadMeta.dotClass}`}
+                            />
+                            {loadMeta.label}
+                          </span>
+                          <span className="inline-flex items-center gap-1 font-mono tabular-nums">
+                            <Clock aria-hidden="true" className="size-3.5" strokeWidth={1.5} />
+                            {task.estimatedMinutes} mnt
+                          </span>
+                          {task.isMicroAction ? (
+                            <span className="font-medium text-sage">
+                              Aksi mikro CBT
+                            </span>
+                          ) : null}
                         </div>
                       </div>
-
-                      <div className="flex shrink-0 items-center gap-2 self-end sm:self-center">
-                        <Link
-                          href={`/workspace/focus?taskId=${encodeURIComponent(task.id)}&minutes=${task.estimatedMinutes}`}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-sage px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-sage-deep"
-                        >
-                          <Play className="size-3.5" />
-                          <span>Mulai Fokus</span>
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteTask(task.id)}
-                          aria-label={`Hapus "${task.title}"`}
-                          className="inline-flex size-8 cursor-pointer items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-terracotta-tint hover:text-terracotta"
-                        >
-                          <Trash2 className="size-4" />
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* Pelindung Burnout */}
-          {plan.deferredHighLoad.length > 0 ? (
-            <div className="rounded-3xl border border-terracotta/20 bg-terracotta-tint/55 p-5 sm:p-6">
-              <div className="flex items-start gap-3.5">
-                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl bg-surface text-terracotta">
-                  <ShieldAlert className="size-5" />
-                </span>
-                <div>
-                  <h3 className="font-serif text-lg font-semibold text-ink">
-                    Pelindung Burnout — Tugas Berat Diparkir (
-                    {plan.deferredHighLoad.length})
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-ink-soft">
-                    Karena energimu saat ini{" "}
-                    <strong>{plan.profile.level}/5</strong>, Sereva menepi dulu
-                    tugas beban berat ini agar pikiranmu tidak terbebani. Naikkan
-                    skala energi ke 4–5/5 ketika sudah segar untuk memindahkannya
-                    ke urutan teratas.
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-4 flex flex-col gap-2.5">
-                {plan.deferredHighLoad.map((task) => (
-                  <div
-                    key={task.id}
-                    className="flex flex-col justify-between gap-2.5 rounded-2xl border border-terracotta/15 bg-surface/90 px-4 py-3.5 sm:flex-row sm:items-center"
-                  >
-                    <div>
-                      <span className="rounded-full bg-terracotta-tint px-2.5 py-0.5 text-[11px] font-semibold text-terracotta">
-                        Beban Berat · {task.estimatedMinutes} mnt
-                      </span>
-                      <p className="mt-1.5 text-sm font-medium text-ink">
-                        {task.title}
-                      </p>
                     </div>
-                    <div className="flex items-center gap-2 self-end sm:self-center">
+
+                    <div className="flex shrink-0 items-center gap-2 self-end sm:self-center">
                       <Link
                         href={`/workspace/focus?taskId=${encodeURIComponent(task.id)}&minutes=${task.estimatedMinutes}`}
-                        className="rounded-xl border border-linen bg-canvas px-3.5 py-1.5 text-xs font-semibold text-ink-soft transition-colors hover:bg-oat hover:text-ink"
+                        className={`inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-xs font-medium transition-[background-color,transform] duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage ${
+                          isTopPriority
+                            ? "bg-sage text-white hover:bg-sage-deep"
+                            : "border border-linen-strong bg-surface text-ink-soft hover:bg-subtle hover:text-ink"
+                        }`}
                       >
-                        Tetap Kerjakan
+                        <Play aria-hidden="true" className="size-3.5" strokeWidth={1.5} />
+                        <span>Fokus</span>
                       </Link>
                       <button
                         type="button"
                         onClick={() => handleDeleteTask(task.id)}
-                        aria-label={`Hapus "${task.title}"`}
-                        className="inline-flex size-8 cursor-pointer items-center justify-center rounded-xl text-ink-muted hover:bg-terracotta-tint hover:text-terracotta"
+                        aria-label={`Hapus ${task.title}`}
+                        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-terracotta-tint hover:text-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta"
                       >
-                        <Trash2 className="size-4" />
+                        <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.5} />
                       </button>
+                    </div>
+                  </motion.article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* Right Rail: Bounded Parked Tasks + Bounded Completed Today */}
+        <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-8 lg:col-span-4">
+          <section
+            id="pelindung-burnout"
+            className="calm-card min-w-0 overflow-hidden rounded-2xl"
+          >
+            <div className="flex min-w-0 items-start gap-3 border-b border-linen px-4 py-4 sm:px-5">
+              {plan.deferredHighLoad.length > 0 ? (
+                <ShieldAlert
+                  aria-hidden="true"
+                  className="mt-0.5 size-4 shrink-0 text-terracotta"
+                  strokeWidth={1.5}
+                />
+              ) : (
+                <ShieldCheck
+                  aria-hidden="true"
+                  className="mt-0.5 size-4 shrink-0 text-sage"
+                  strokeWidth={1.5}
+                />
+              )}
+              <div className="min-w-0 flex-1">
+                <h2 className="text-sm font-medium text-ink">
+                  Tugas berat diparkir ({plan.deferredHighLoad.length})
+                </h2>
+                <p className="mt-0.5 break-words text-xs leading-relaxed text-ink-muted">
+                  {plan.deferredHighLoad.length > 0
+                    ? `Ditepikan saat energi ${plan.profile.level}/5 agar fokus tidak terkuras`
+                    : "Tidak ada tugas berat yang diparkir saat ini"}
+                </p>
+              </div>
+            </div>
+
+            {plan.deferredHighLoad.length > 0 ? (
+              <div className="serene-scroll max-h-[260px] divide-y divide-linen overflow-y-auto overscroll-contain">
+                {plan.deferredHighLoad.map((task) => (
+                  <div key={task.id} className="px-4 py-4 sm:px-5">
+                    <p className="break-words text-sm font-medium leading-snug text-ink">
+                      {task.title}
+                    </p>
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-muted tabular-nums">
+                        <span
+                          aria-hidden="true"
+                          className="size-1.5 rounded-full bg-terracotta"
+                        />
+                        {task.estimatedMinutes} mnt
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <Link
+                          href={`/workspace/focus?taskId=${encodeURIComponent(task.id)}&minutes=${task.estimatedMinutes}`}
+                          className="inline-flex h-8 items-center rounded-lg border border-linen-strong bg-surface px-3 text-xs font-medium text-ink-soft transition-colors duration-150 hover:bg-subtle hover:text-ink"
+                        >
+                          Kerjakan
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteTask(task.id)}
+                          aria-label={`Hapus ${task.title}`}
+                          className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-terracotta-tint hover:text-terracotta"
+                        >
+                          <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.5} />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}
               </div>
-            </div>
-          ) : null}
+            ) : null}
+          </section>
 
-          {/* Tugas Selesai */}
           {completedTasks.length > 0 ? (
-            <div className="calm-card p-5">
-              <h3 className="text-xs font-semibold tracking-wider text-ink-muted uppercase">
-                Pencapaian Selesai ({completedTasks.length})
-              </h3>
-              <ul className="mt-3.5 flex flex-col gap-2">
+            <section className="calm-card overflow-hidden rounded-2xl">
+              <div className="border-b border-linen px-5 py-3.5">
+                <h3 className="text-xs font-medium text-ink-muted">
+                  Selesai hari ini ({completedTasks.length})
+                </h3>
+              </div>
+              <ul className="serene-scroll max-h-[200px] divide-y divide-linen overflow-y-auto overscroll-contain">
                 {completedTasks.map((task) => (
                   <li
                     key={task.id}
-                    className="flex items-center justify-between gap-3 rounded-xl bg-canvas/75 px-4 py-2.5"
+                    className="flex items-center justify-between gap-3 px-5 py-3"
                   >
                     <button
                       type="button"
                       onClick={() => handleToggleComplete(task)}
-                      className="flex cursor-pointer items-center gap-2.5 text-left"
+                      className="flex min-w-0 cursor-pointer items-center gap-2.5 text-left"
                     >
-                      <span className="inline-flex size-5 items-center justify-center rounded-md bg-sage text-white">
-                        <Check className="size-3.5" />
+                      <span className="inline-flex size-4 shrink-0 items-center justify-center rounded-[5px] bg-sage text-white">
+                        <Check aria-hidden="true" className="size-3" strokeWidth={2} />
                       </span>
-                      <span className="text-sm text-ink-muted line-through">
+                      <span className="truncate text-sm text-ink-muted line-through">
                         {task.title}
                       </span>
                     </button>
-                    <span className="font-mono text-xs text-ink-muted">
-                      {task.estimatedMinutes} mnt
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteTask(task.id)}
+                      aria-label={`Hapus ${task.title}`}
+                      className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-terracotta-tint hover:text-terracotta"
+                    >
+                      <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.5} />
+                    </button>
                   </li>
                 ))}
               </ul>
-            </div>
+            </section>
           ) : null}
-        </section>
+        </aside>
       </div>
+
+      {/* Apple Spring Sheet Slide-Over Drawer: Tambah Tugas */}
+      <AnimatePresence>
+        {drawerOpen ? (
+          <motion.div
+            key="drawer-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-50 flex justify-end bg-ink/25 backdrop-blur-[3px]"
+            onClick={() => setDrawerOpen(false)}
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Tambah tugas baru"
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ duration: 0.34, ease: APPLE_EASE }}
+              onClick={(e) => e.stopPropagation()}
+              className="flex h-full w-full max-w-md flex-col justify-between border-l border-linen bg-surface shadow-[0_12px_36px_rgba(20,38,29,0.16)]"
+            >
+              <div className="flex items-center justify-between border-b border-linen px-6 py-4">
+                <div>
+                  <h2 className="text-base font-medium text-ink">
+                    Tambah tugas baru
+                  </h2>
+                  <p className="mt-0.5 text-xs text-ink-muted">
+                    Urutan menyesuaikan energimu ({energyLevel}/5)
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  aria-label="Tutup panel"
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-ink-muted transition-colors duration-150 hover:bg-subtle hover:text-ink"
+                >
+                  <kbd className="keycap">Esc</kbd>
+                  <X aria-hidden="true" className="size-4" strokeWidth={1.5} />
+                </button>
+              </div>
+
+              <form
+                onSubmit={handleAddTask}
+                className="flex flex-1 flex-col justify-between overflow-y-auto p-6"
+              >
+                <div className="flex flex-col gap-5">
+                  <div className="flex flex-col gap-2">
+                    <label
+                      htmlFor="task-title"
+                      className="text-sm font-medium text-ink"
+                    >
+                      Judul tugas
+                    </label>
+                    <input
+                      id="task-title"
+                      type="text"
+                      required
+                      autoFocus
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder="Susun kerangka presentasi"
+                      className="h-11 rounded-[10px] border border-linen-strong bg-canvas px-3.5 text-sm text-ink placeholder:text-xs placeholder:text-ink-muted/65 focus:border-sage focus:bg-surface focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <span className="text-sm font-medium text-ink">
+                      Beban kognitif
+                    </span>
+                    <div className="grid grid-cols-3 gap-2">
+                      {(["LOW", "MEDIUM", "HIGH"] as const).map((load) => {
+                        const active = cognitiveLoad === load;
+                        return (
+                          <button
+                            key={load}
+                            type="button"
+                            onClick={() => setCognitiveLoad(load)}
+                            className={`h-10 cursor-pointer rounded-[10px] border text-sm font-medium transition-colors duration-150 ${
+                              active
+                                ? LOAD_STYLES[load].activeClass
+                                : "border-linen bg-canvas text-ink-soft hover:bg-subtle hover:text-ink"
+                            }`}
+                          >
+                            {LOAD_STYLES[load].shortLabel}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center justify-between text-sm font-medium text-ink">
+                      <span>Perkiraan durasi</span>
+                      <span className="font-mono text-xs text-sage tabular-nums">
+                        {estimatedMinutes} mnt
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-6 gap-1.5">
+                      {[10, 15, 25, 35, 45, 60].map((mins) => (
+                        <button
+                          key={mins}
+                          type="button"
+                          onClick={() => setEstimatedMinutes(mins)}
+                          className={`h-10 cursor-pointer rounded-[10px] border font-mono text-xs font-medium tabular-nums transition-colors duration-150 ${
+                            estimatedMinutes === mins
+                              ? "border-sage bg-sage text-white"
+                              : "border-linen bg-canvas text-ink-soft hover:bg-subtle hover:text-ink"
+                          }`}
+                        >
+                          {mins}m
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <label
+                      htmlFor="task-notes"
+                      className="text-sm font-medium text-ink"
+                    >
+                      Catatan{" "}
+                      <span className="font-normal text-ink-muted">
+                        (opsional)
+                      </span>
+                    </label>
+                    <textarea
+                      id="task-notes"
+                      rows={3}
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      placeholder="Langkah kecil pertama atau konteks singkat"
+                      className="rounded-[10px] border border-linen-strong bg-canvas px-3.5 py-2.5 text-sm leading-relaxed text-ink placeholder:text-xs placeholder:text-ink-muted/65 focus:border-sage focus:bg-surface focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-6 flex items-center justify-end gap-2 border-t border-linen pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setDrawerOpen(false)}
+                    className="inline-flex h-10 cursor-pointer items-center rounded-[10px] border border-linen-strong bg-surface px-4 text-sm font-medium text-ink-soft transition-colors duration-150 hover:bg-subtle hover:text-ink"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={addingTask}
+                    className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-sage px-5 text-sm font-medium text-white transition-[background-color,transform] duration-150 active:scale-[0.98] hover:bg-sage-deep disabled:opacity-60"
+                  >
+                    <Plus aria-hidden="true" className="size-4" strokeWidth={1.5} />
+                    <span>
+                      {addingTask ? "Menjadwalkan…" : "Tambah ke antrean"}
+                    </span>
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

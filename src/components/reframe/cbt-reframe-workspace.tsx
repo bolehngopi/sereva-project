@@ -6,11 +6,12 @@ import {
   Check,
   CheckCircle2,
   PlusCircle,
-  Sparkles,
   Wind,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
+import { APPLE_EASE } from "@/components/motion/motion-config";
 import {
   STRESS_CATEGORIES,
   type StressCategoryValue,
@@ -85,7 +86,7 @@ export function CbtReframeWorkspace() {
     event.preventDefault();
     if (complaint.trim().length < 6) {
       setError(
-        "Tuliskan minimal satu kalimat singkat tentang apa yang sedang terasa berat saat ini.",
+        "Tuliskan minimal satu kalimat singkat tentang apa yang terasa berat",
       );
       return;
     }
@@ -111,7 +112,7 @@ export function CbtReframeWorkspace() {
 
       if (!res.ok || !data?.reflection) {
         throw new Error(
-          data?.error || "Belum bisa memproses refleksi saat ini.",
+          data?.error || "Belum bisa memproses refleksi saat ini",
         );
       }
 
@@ -122,7 +123,7 @@ export function CbtReframeWorkspace() {
       setHistory((prev) => [data.reflection!, ...prev]);
       setComplaint("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Terjadi kendala singkat.");
+      setError(err instanceof Error ? err.message : "Terjadi kendala singkat");
     } finally {
       setSubmitting(false);
     }
@@ -138,7 +139,7 @@ export function CbtReframeWorkspace() {
         method: "POST",
       });
       if (!res.ok)
-        throw new Error("Belum bisa menambahkan aksi mikro ke Perencana.");
+        throw new Error("Belum bisa menambahkan aksi mikro ke Perencana");
 
       setHistory((prev) =>
         prev.map((item) =>
@@ -153,11 +154,9 @@ export function CbtReframeWorkspace() {
             }
           : prev,
       );
-      setNotice(
-        "Aksi mikro berhasil ditambahkan sebagai tugas Beban Ringan di Perencana Energimu!",
-      );
+      setNotice("Aksi mikro ditambahkan sebagai tugas beban ringan di Perencana");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal menambahkan tugas.");
+      setError(err instanceof Error ? err.message : "Gagal menambahkan tugas");
     } finally {
       setPromotingId(null);
     }
@@ -165,42 +164,33 @@ export function CbtReframeWorkspace() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-linen pb-5">
         <div>
-          <h1 className="font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-            Urai pikiran, pilih satu langkah.
+          <h1 className="text-[28px] leading-[1.15] font-medium tracking-[-0.02em] text-ink">
+            Refleksi kognitif (CBT)
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
-            Ceritakan hal yang terasa berat untuk mendapat sudut pandang yang
-            lebih seimbang dan satu langkah kecil yang bisa dilakukan.
+          <p className="mt-1 text-sm text-ink-soft">
+            Urai pikiran berat menjadi sudut pandang seimbang dan satu langkah 10 menit
           </p>
         </div>
-
-        <Link
-          href="/workspace/focus?mode=overwhelmed"
-          className="inline-flex items-center gap-2 rounded-xl border border-sage/25 bg-sage-tint px-4 py-2.5 text-xs font-semibold text-sage-deep transition-colors hover:bg-[#dce8df]"
-        >
-          <Wind className="size-4" />
-          <span>Tarik Napas 60 Detik Dulu</span>
-        </Link>
       </div>
 
       {notice ? (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sage/25 bg-sage-tint px-5 py-3.5 text-sm font-medium text-sage-deep"
+          aria-live="polite"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sage/20 bg-sage-tint px-4 py-3 text-sm text-sage-deep"
         >
           <span className="inline-flex items-center gap-2">
-            <CheckCircle2 className="size-4 shrink-0" />
+            <CheckCircle2 aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.5} />
             {notice}
           </span>
           <Link
             href="/workspace"
-            className="inline-flex items-center gap-1 text-xs font-bold underline underline-offset-4"
+            className="inline-flex items-center gap-1 text-xs font-medium underline underline-offset-4"
           >
-            <span>Buka Perencana</span>
-            <ArrowRight className="size-3.5" />
+            <span>Buka perencana</span>
+            <ArrowRight aria-hidden="true" className="size-3.5" strokeWidth={1.5} />
           </Link>
         </div>
       ) : null}
@@ -208,48 +198,58 @@ export function CbtReframeWorkspace() {
       {error ? (
         <div
           role="alert"
-          className="rounded-2xl border border-terracotta/25 bg-terracotta-tint px-5 py-3.5 text-sm font-medium text-terracotta"
+          className="rounded-xl border border-terracotta/25 bg-terracotta-tint px-4 py-3 text-sm text-terracotta"
         >
           {error}
         </div>
       ) : null}
 
-      <div className="grid items-start gap-5 lg:grid-cols-12">
-        {/* Kiri: Jurnal Refleksi CBT */}
-        <section className="calm-card p-5 sm:p-6 lg:col-span-6">
+      {/* Balanced 2-Column Workspace — Right History Scrolls Internally, Never Stretching the Page */}
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        {/* Left: CBT Composer */}
+        <section className="calm-card rounded-2xl p-6 lg:col-span-6">
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <div>
-              <label
-                htmlFor="cbt-category"
-                className="text-xs font-semibold tracking-wide text-ink-muted"
-              >
-                Apa yang terasa berat?
-              </label>
-              <select
-                id="cbt-category"
-                value={triggerCategory}
-                onChange={(event) => {
-                  const category = STRESS_CATEGORIES.find(
-                    (item) => item.value === event.target.value,
+              <span className="text-sm font-medium text-ink">
+                1. Pilih pemicu yang paling terasa
+              </span>
+              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {STRESS_CATEGORIES.map((item) => {
+                  const selected = triggerCategory === item.value;
+                  return (
+                    <button
+                      key={item.value}
+                      type="button"
+                      onClick={() => setTriggerCategory(item.value)}
+                      aria-pressed={selected}
+                      className={`flex cursor-pointer flex-col items-start rounded-xl border p-3.5 text-left transition-colors duration-150 ${
+                        selected
+                          ? "border-sage bg-sage-tint/80"
+                          : "border-linen bg-canvas hover:border-linen-strong hover:bg-subtle/70"
+                      } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage`}
+                    >
+                      <span
+                        className={`text-sm font-medium ${
+                          selected ? "text-sage-deep" : "text-ink"
+                        }`}
+                      >
+                        {item.label}
+                      </span>
+                      <span className="mt-1 text-xs leading-relaxed text-ink-muted">
+                        {item.description}
+                      </span>
+                    </button>
                   );
-                  if (category) setTriggerCategory(category.value);
-                }}
-                className="mt-2.5 min-h-11 w-full rounded-xl border border-linen-strong bg-canvas/55 px-3.5 text-sm text-ink focus:border-sage focus:bg-surface focus:outline-none"
-              >
-                {STRESS_CATEGORIES.map((item) => (
-                  <option key={item.value} value={item.value}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
+                })}
+              </div>
             </div>
 
             <div>
               <label
                 htmlFor="cbt-complaint"
-                className="text-xs font-semibold tracking-wide text-ink-muted"
+                className="text-sm font-medium text-ink"
               >
-                Langkah 2 · Ceritakan dalam 1–2 kalimat jujur
+                2. Tuliskan 1–2 kalimat jujur
               </label>
               <textarea
                 id="cbt-complaint"
@@ -257,14 +257,12 @@ export function CbtReframeWorkspace() {
                 required
                 value={complaint}
                 onChange={(e) => setComplaint(e.target.value)}
-                placeholder="Contoh: Aku merasa kewalahan melihat sisa pekerjaan yang menumpuk dan malah bengong menatap layar..."
-                className="mt-3 w-full rounded-2xl border border-linen-strong bg-canvas/55 p-4 text-sm leading-relaxed text-ink placeholder:text-ink-muted/75 focus:border-sage focus:bg-surface focus:outline-none"
+                placeholder="Aku merasa kewalahan melihat sisa pekerjaan yang menumpuk"
+                className="mt-3 w-full rounded-xl border border-linen-strong bg-canvas p-4 text-sm leading-relaxed text-ink placeholder:text-xs placeholder:text-ink-muted/70 focus:border-sage focus:bg-surface focus:outline-none"
               />
 
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="text-xs font-medium text-ink-muted">
-                  Coba cepat:
-                </span>
+                <span className="text-xs text-ink-muted">Contoh cepat</span>
                 {SAMPLE_PROMPTS.map((sample, idx) => (
                   <button
                     key={sample.category}
@@ -273,9 +271,9 @@ export function CbtReframeWorkspace() {
                       setTriggerCategory(sample.category);
                       setComplaint(sample.text);
                     }}
-                    className="cursor-pointer rounded-xl border border-linen bg-canvas px-3 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:border-sage/35 hover:bg-oat hover:text-ink"
+                    className="h-8 cursor-pointer rounded-lg border border-linen bg-canvas px-3 text-xs font-medium text-ink-soft transition-colors duration-150 hover:bg-subtle hover:text-ink"
                   >
-                    Contoh #{idx + 1}
+                    Kasus #{idx + 1}
                   </button>
                 ))}
               </div>
@@ -284,136 +282,165 @@ export function CbtReframeWorkspace() {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-sage px-5 text-sm font-semibold text-white shadow-[0_6px_18px_-6px_rgba(76,112,92,0.5)] transition-colors hover:bg-sage-deep disabled:cursor-not-allowed disabled:opacity-65"
+              className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-sage px-5 text-sm font-medium text-white transition-[background-color,transform] duration-150 active:scale-[0.98] hover:bg-sage-deep disabled:cursor-not-allowed disabled:opacity-65"
             >
-              <Sparkles className="size-4" />
               <span>
                 {submitting
-                  ? "Menyusun sudut pandang baru yang tenang…"
-                  : "Urai Pikiran & Sarankan Aksi Mikro"}
+                  ? "Menyusun sudut pandang baru…"
+                  : "Urai pikiran & sarankan aksi mikro"}
               </span>
+              <ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.5} />
             </button>
           </form>
         </section>
 
-        {/* Kanan: Hasil Reframing + Riwayat */}
+        {/* Right: Animated Output Card + Internally Scrollable History Panel */}
         <section className="flex flex-col gap-5 lg:col-span-6">
-          {latestResult ? (
-            <div className="calm-card border-sage/25 p-5 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-tint px-3.5 py-1 text-xs font-semibold text-amber-warm">
-                  <Brain className="size-3.5" />
-                  Pola Pikir: {latestResult.reflection.thoughtPattern}
-                </span>
-                <span className="rounded-full bg-oat/80 px-3 py-1 font-mono text-[11px] font-medium text-ink-muted">
-                  {latestResult.reflection.source === "ai"
-                    ? "CBT AI Terstruktur"
-                    : "Mesin CBT Bawaan"}
-                </span>
-              </div>
+          <AnimatePresence mode="wait">
+            {latestResult ? (
+              <motion.div
+                key={latestResult.reflection.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.28, ease: APPLE_EASE }}
+                className="calm-card overflow-hidden rounded-2xl border-sage/30"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-linen bg-canvas px-6 py-3.5">
+                  <span className="inline-flex items-center gap-2 text-xs font-medium text-amber-warm">
+                    <span
+                      aria-hidden="true"
+                      className="size-1.5 rounded-full bg-amber-warm"
+                    />
+                    Pola pikir: {latestResult.reflection.thoughtPattern}
+                  </span>
+                  <span className="font-mono text-xs text-ink-muted">
+                    {latestResult.reflection.source === "ai"
+                      ? "CBT AI"
+                      : "CBT bawaan"}
+                  </span>
+                </div>
 
-              <div className="mt-5">
-                <p className="text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
-                  Sudut Pandang Lebih Seimbang
-                </p>
-                <p className="mt-2 font-serif text-lg leading-relaxed text-ink">
-                  &ldquo;{latestResult.reflection.reframing}&rdquo;
-                </p>
-                {latestResult.compassionateNote ? (
-                  <p className="mt-2.5 text-xs leading-relaxed italic text-ink-soft">
-                    {latestResult.compassionateNote}
+                <div className="p-5">
+                  <p className="text-xs text-ink-muted">
+                    Sudut pandang lebih seimbang
                   </p>
+                  <blockquote className="mt-2 border-l-2 border-sage pl-4 text-base leading-relaxed font-medium text-ink">
+                    &ldquo;{latestResult.reflection.reframing}&rdquo;
+                  </blockquote>
+                  {latestResult.compassionateNote ? (
+                    <p className="mt-2.5 text-sm leading-relaxed text-ink-soft">
+                      {latestResult.compassionateNote}
+                    </p>
+                  ) : null}
+
+                  <div className="mt-4 rounded-xl border border-sage/20 bg-sage-tint/65 p-4">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-medium text-sage-deep">
+                        Rekomendasi aksi mikro
+                      </span>
+                      <span className="font-mono text-sage tabular-nums">
+                        10 mnt · Ringan
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-sm font-medium text-ink">
+                      {latestResult.reflection.microActionTitle}
+                    </p>
+
+                    <div className="mt-3.5 flex flex-wrap items-center gap-2">
+                      {latestResult.reflection.addedToPlanner ? (
+                        <span className="inline-flex h-9 items-center gap-2 rounded-lg bg-sage px-3.5 text-xs font-medium text-white">
+                          <Check aria-hidden="true" className="size-4" strokeWidth={1.5} />
+                          <span>Sudah di perencana</span>
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={promotingId === latestResult.reflection.id}
+                          onClick={() =>
+                            handlePromoteToPlanner(latestResult.reflection.id)
+                          }
+                          className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-sage px-4 text-xs font-medium text-white transition-[background-color,transform] duration-150 active:scale-[0.98] hover:bg-sage-deep disabled:opacity-60"
+                        >
+                          <PlusCircle aria-hidden="true" className="size-4" strokeWidth={1.5} />
+                          <span>
+                            {promotingId === latestResult.reflection.id
+                              ? "Menambahkan…"
+                              : "Tambah ke perencana"}
+                          </span>
+                        </button>
+                      )}
+
+                      <Link
+                        href="/workspace"
+                        className="inline-flex h-9 items-center rounded-lg border border-linen-strong bg-surface px-3.5 text-xs font-medium text-ink-soft transition-colors duration-150 hover:bg-subtle hover:text-ink"
+                      >
+                        Buka perencana
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="empty-result"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="calm-card rounded-2xl p-6 text-center"
+              >
+                <Brain
+                  aria-hidden="true"
+                  className="mx-auto size-6 text-sage"
+                  strokeWidth={1.5}
+                />
+                <h2 className="mt-2.5 text-base font-medium text-ink">
+                  Hasil refleksi tampil di sini
+                </h2>
+                <p className="mx-auto mt-1 max-w-sm text-sm leading-relaxed text-ink-muted">
+                  Pilih pemicu dan tuliskan keluhan singkat untuk menerima sudut
+                  pandang CBT dan satu aksi mikro 10 menit.
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Internally Bounded Scrollable History Card — fixes infinite page stretch! */}
+          <div className="calm-card flex flex-col overflow-hidden rounded-2xl">
+            <div className="flex items-center justify-between border-b border-linen bg-surface px-5 py-3.5">
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-medium text-ink">
+                  Riwayat refleksi ({history.length})
+                </h2>
+                {history.length > 2 ? (
+                  <span className="text-xs text-ink-muted">
+                    · Gulir di dalam
+                  </span>
                 ) : null}
               </div>
-
-              <div className="mt-6 rounded-2xl border border-sage/20 bg-sage-tint/70 p-5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold tracking-wider text-sage-deep uppercase">
-                    Rekomendasi Aksi Mikro 10 Menit
-                  </span>
-                  <span className="rounded-full bg-surface px-2.5 py-0.5 text-[11px] font-semibold text-sage-deep">
-                    Beban Ringan
-                  </span>
-                </div>
-                <p className="mt-2 text-sm font-semibold text-ink">
-                  {latestResult.reflection.microActionTitle}
-                </p>
-
-                <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                  {latestResult.reflection.addedToPlanner ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-xl bg-sage px-4 py-2 text-xs font-semibold text-white">
-                      <Check className="size-4" />
-                      <span>Sudah Masuk Perencana</span>
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={promotingId === latestResult.reflection.id}
-                      onClick={() =>
-                        handlePromoteToPlanner(latestResult.reflection.id)
-                      }
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-sage px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-sage-deep disabled:opacity-60"
-                    >
-                      <PlusCircle className="size-4" />
-                      <span>
-                        {promotingId === latestResult.reflection.id
-                          ? "Menambahkan…"
-                          : "1-Klik Tambah ke Perencana"}
-                      </span>
-                    </button>
-                  )}
-
-                  <Link
-                    href="/workspace"
-                    className="inline-flex items-center gap-1 rounded-xl border border-sage/25 bg-surface px-4 py-2.5 text-xs font-semibold text-sage-deep transition-colors hover:bg-canvas"
-                  >
-                    <span>Lihat di Perencana</span>
-                    <ArrowRight className="size-3.5" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="calm-card border-dashed p-6 text-center">
-              <span className="mx-auto inline-flex size-12 items-center justify-center rounded-2xl bg-sage-tint text-sage-deep">
-                <Brain className="size-6" />
-              </span>
-              <h2 className="mt-4 font-serif text-xl font-semibold text-ink">
-                Hasil refleksi CBT akan muncul di sini
-              </h2>
-              <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-ink-soft">
-                Sereva mengidentifikasi pola pikir negatif yang memicu stres,
-                memberikan sudut pandang baru yang lebih rasional, dan merangkum
-                satu aksi mikro ringan yang langsung siap masuk ke daftar
-                tugasmu.
-              </p>
-            </div>
-          )}
-
-          {/* Riwayat Refleksi */}
-          <div className="calm-card p-5 sm:p-6">
-            <div className="flex items-center justify-between border-b border-linen pb-4">
-              <h2 className="font-serif text-lg font-semibold text-ink">
-                Catatan Refleksi Terbaru ({history.length})
-              </h2>
               <Link
                 href="/workspace/analytics"
-                className="text-xs font-semibold text-sage-deep hover:underline"
+                className="text-xs font-medium text-sage hover:underline"
               >
-                Lihat Tren Pemicu →
+                Lihat tren pemicu
               </Link>
             </div>
 
             {loadingHistory ? (
-              <div className="mt-4 h-28 animate-pulse rounded-2xl bg-oat" />
+              <div className="p-5">
+                <div className="h-24 rounded-xl bg-subtle" />
+              </div>
             ) : history.length === 0 ? (
-              <p className="mt-4 text-xs text-ink-muted">
-                Belum ada refleksi CBT tersimpan. Mulai catatan pertamamu di
-                sebelah kiri.
+              <p className="px-5 py-8 text-sm text-ink-muted">
+                Belum ada catatan refleksi tersimpan
               </p>
             ) : (
-              <div className="mt-4 flex flex-col gap-3.5">
-                {history.slice(0, 6).map((item) => {
+              <div
+                tabIndex={0}
+                aria-label="Daftar riwayat refleksi CBT"
+                className="serene-scroll max-h-[380px] divide-y divide-linen overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-sage"
+              >
+                {history.map((item) => {
                   const categoryLabel =
                     STRESS_CATEGORIES.find(
                       (c) => c.value === item.triggerCategory,
@@ -421,40 +448,40 @@ export function CbtReframeWorkspace() {
                   return (
                     <article
                       key={item.id}
-                      className="calm-subcard rounded-2xl p-4.5"
+                      className="px-5 py-4 transition-colors duration-150 hover:bg-canvas/55"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="rounded-full bg-oat px-3 py-0.5 text-[11px] font-semibold text-ink-soft">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="font-medium text-ink-soft">
                           {categoryLabel}
                         </span>
-                        <span className="text-[11px] font-semibold text-amber-warm">
+                        <span className="text-amber-warm">
                           {item.thoughtPattern}
                         </span>
                       </div>
-                      <p className="mt-2.5 text-xs leading-relaxed italic text-ink-muted">
+                      <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
                         &ldquo;{item.complaint}&rdquo;
                       </p>
-                      <p className="mt-2 text-xs leading-relaxed text-ink">
+                      <p className="mt-1.5 text-sm leading-relaxed text-ink">
                         {item.reframing}
                       </p>
-                      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-linen pt-3">
-                        <span className="text-xs font-semibold text-sage-deep">
-                          Langkah mikro: {item.microActionTitle}
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-sage">
+                          Aksi mikro: {item.microActionTitle}
                         </span>
                         {item.addedToPlanner ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-sage">
-                            <Check className="size-3.5" />
-                            Di Perencana
+                          <span className="inline-flex items-center gap-1 text-xs text-sage">
+                            <Check aria-hidden="true" className="size-3.5" strokeWidth={1.5} />
+                            Di perencana
                           </span>
                         ) : (
                           <button
                             type="button"
                             disabled={promotingId === item.id}
                             onClick={() => handlePromoteToPlanner(item.id)}
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-sage-tint px-3 py-1 text-[11px] font-semibold text-sage-deep transition-colors hover:bg-sage hover:text-white"
+                            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-linen-strong bg-surface px-3 text-xs font-medium text-ink-soft transition-colors duration-150 hover:bg-subtle hover:text-ink"
                           >
-                            <PlusCircle className="size-3" />
-                            <span>Tambah ke Perencana</span>
+                            <PlusCircle aria-hidden="true" className="size-3.5" strokeWidth={1.5} />
+                            <span>Tambah</span>
                           </button>
                         )}
                       </div>
