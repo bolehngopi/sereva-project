@@ -59,4 +59,4 @@ Open [http://localhost:3000](http://localhost:3000) and click **Launch Demo Work
 
 > **Security Note:** Never commit `.env` or `.env.local`. All AI API calls run strictly server-side through Next.js Route Handlers.
 
-account demo -> name = admin ; email = admin@gmail.com ; password = admin123#
+account demo -> name = admin ; email = admin123@gmail.com ; password = admin123#
