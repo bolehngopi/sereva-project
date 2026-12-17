@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { LoginForm } from "@/components/auth/login-form";
+import { getServerSession } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Masuk — Sereva",
   description: "Masuk ke ruang kerja tenang Sereva.",
 };
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const session = await getServerSession();
+  if (session?.user) {
+    redirect("/workspace");
+  }
+
   return (
     <AuthShell
       title="Selamat datang kembali"
