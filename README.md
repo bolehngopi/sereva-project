@@ -58,3 +58,5 @@ pnpm dev
 Open [http://localhost:3000](http://localhost:3000) and click **Launch Demo Workspace (1-Click)** to explore with preloaded 7-day data, or create a fresh account at `/register`.
 
 > **Security Note:** Never commit `.env` or `.env.local`. All AI API calls run strictly server-side through Next.js Route Handlers.
+
+account demo -> name = admin ; email = admin@gmail.com ; password = admin123#
